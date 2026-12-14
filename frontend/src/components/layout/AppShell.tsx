@@ -7,6 +7,7 @@ import {
   LogOut,
   Mail,
   ShieldCheck,
+  UserCheck,
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -18,7 +19,8 @@ export type ActiveNavTab =
   | 'inquiries'
   | 'employees'
   | 'leave'
-  | 'payroll';
+  | 'payroll'
+  | 'selfservice';
 
 interface AppShellProps {
   activeTab: ActiveNavTab;
@@ -32,45 +34,60 @@ export const AppShell: React.FC<AppShellProps> = ({
   children,
 }) => {
   const { user, logout } = useAuth();
+  const isEmployeeOnly = user?.role === 'EMPLOYEE';
 
-  const navItems: { id: ActiveNavTab; label: string; icon: React.ReactNode }[] =
-    [
-      {
-        id: 'overview',
-        label: 'ATS Overview',
-        icon: <ShieldCheck className="w-4 h-4" />,
-      },
-      {
-        id: 'jobs',
-        label: 'Job Requisitions',
-        icon: <Briefcase className="w-4 h-4" />,
-      },
-      {
-        id: 'candidates',
-        label: 'Candidate Pipeline',
-        icon: <Users className="w-4 h-4" />,
-      },
-      {
-        id: 'inquiries',
-        label: 'Website Inquiries',
-        icon: <Mail className="w-4 h-4" />,
-      },
-      {
-        id: 'employees',
-        label: 'Employee Directory',
-        icon: <Building2 className="w-4 h-4" />,
-      },
-      {
-        id: 'leave',
-        label: 'Leave & Attendance',
-        icon: <CalendarClock className="w-4 h-4" />,
-      },
-      {
-        id: 'payroll',
-        label: 'Payroll & Compliance',
-        icon: <IndianRupee className="w-4 h-4" />,
-      },
-    ];
+  const staffNav: { id: ActiveNavTab; label: string; icon: React.ReactNode }[] = [
+    {
+      id: 'overview',
+      label: 'ATS Overview',
+      icon: <ShieldCheck className="w-4 h-4" />,
+    },
+    {
+      id: 'jobs',
+      label: 'Job Requisitions',
+      icon: <Briefcase className="w-4 h-4" />,
+    },
+    {
+      id: 'candidates',
+      label: 'Candidate Pipeline',
+      icon: <Users className="w-4 h-4" />,
+    },
+    {
+      id: 'inquiries',
+      label: 'Website Inquiries',
+      icon: <Mail className="w-4 h-4" />,
+    },
+    {
+      id: 'employees',
+      label: 'Employee Directory',
+      icon: <Building2 className="w-4 h-4" />,
+    },
+    {
+      id: 'leave',
+      label: 'Leave & Attendance',
+      icon: <CalendarClock className="w-4 h-4" />,
+    },
+    {
+      id: 'payroll',
+      label: 'Payroll & Compliance',
+      icon: <IndianRupee className="w-4 h-4" />,
+    },
+    {
+      id: 'selfservice',
+      label: 'My HR Portal',
+      icon: <UserCheck className="w-4 h-4" />,
+    },
+  ];
+
+  const navItems = isEmployeeOnly
+    ? [
+        {
+          id: 'selfservice' as ActiveNavTab,
+          label: 'My HR Portal',
+          icon: <UserCheck className="w-4 h-4" />,
+        },
+      ]
+    : staffNav;
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-800">
@@ -85,7 +102,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </span>
           </div>
           <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            v0.3
+            v0.4
           </span>
         </div>
 

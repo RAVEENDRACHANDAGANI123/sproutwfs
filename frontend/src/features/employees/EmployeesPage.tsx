@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { Download, Plus } from 'lucide-react';
 import { employeesApi } from '@/lib/api';
+import { downloadCsv } from '@/lib/csv';
 import type { EmployeeStatus, EmploymentType } from '@/types/hr';
 
 const EMPLOYEE_STATUSES: EmployeeStatus[] = ['ACTIVE', 'ON_LEAVE', 'EXITED'];
@@ -81,14 +82,37 @@ export const EmployeesPage: React.FC = () => {
             Manage core HR employee records, departments, and lifecycle status.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowAdd((p) => !p)}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 transition"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Employee</span>
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() =>
+              downloadCsv(
+                'sprout_employees.csv',
+                ['Code', 'Name', 'Email', 'Designation', 'Location', 'Status'],
+                (employeesQuery.data ?? []).map((emp) => [
+                  emp.employee_code,
+                  `${emp.first_name} ${emp.last_name}`,
+                  emp.work_email,
+                  emp.designation,
+                  emp.location,
+                  emp.status,
+                ])
+              )
+            }
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+          >
+            <Download className="w-4 h-4" />
+            <span>Export CSV</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAdd((p) => !p)}
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 transition"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Employee</span>
+          </button>
+        </div>
       </div>
 
       {showAdd && (

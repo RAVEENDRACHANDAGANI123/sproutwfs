@@ -40,6 +40,13 @@ export const LoginPage: React.FC = () => {
     setError(null);
   };
 
+  const fillDevEmployee = () => {
+    setMode('login');
+    setEmail('employee@example.com');
+    setPassword('DevEmployee!2026');
+    setError(null);
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
@@ -155,7 +162,7 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-100">
+          <div className="mt-6 pt-5 border-t border-slate-100 space-y-2">
             <button
               type="button"
               onClick={fillDevRecruiter}
@@ -163,6 +170,13 @@ export const LoginPage: React.FC = () => {
             >
               <ShieldCheck className="w-4 h-4 text-sprout-600" />
               <span>Use Synthetic Dev Recruiter Credentials</span>
+            </button>
+            <button
+              type="button"
+              onClick={fillDevEmployee}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+            >
+              <span>Use Synthetic Dev Employee Credentials</span>
             </button>
           </div>
         </div>

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.modules.auth.models import UserRole
+from app.modules.auth.models import User, UserRole
 from app.modules.auth.service import get_current_user, require_roles
 from app.modules.employees.models import EmployeeStatus
 from app.modules.employees.schemas import (
@@ -78,6 +78,19 @@ async def create_employee(
 ):
     """Create an employee master record (SUPER_ADMIN or HR_MANAGER)."""
     return await EmployeeService.create_employee(db, payload)
+
+
+@router.get("/me", response_model=EmployeeResponse)
+async def get_my_employee_profile(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the Employee profile linked to the authenticated user."""
+    return await EmployeeService.get_employee_for_user(
+        db,
+        current_user.id,
+        current_user.email,
+    )
 
 
 @router.get(

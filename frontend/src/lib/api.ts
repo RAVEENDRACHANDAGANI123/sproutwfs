@@ -162,6 +162,19 @@ export const recruitmentApi = {
       }
     ),
 
+  updateInterviewFeedback: (
+    interviewId: string,
+    payload: {
+      status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
+      feedback_score?: number;
+      feedback_notes?: string;
+    }
+  ) =>
+    request<InterviewSchedule>(`/recruitment/interviews/${interviewId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
   listInquiries: () => request<WebsiteInquiry[]>('/recruitment/inquiries'),
 
   updateInquiryStatus: (inquiryId: string, status: InquiryStatus) =>
@@ -172,6 +185,8 @@ export const recruitmentApi = {
 };
 
 export const employeesApi = {
+  me: () => request<Employee>('/employees/me'),
+
   listDepartments: () => request<Department[]>('/employees/departments'),
 
   createDepartment: (payload: {
@@ -244,6 +259,8 @@ export const payrollApi = {
     }),
 
   listRuns: () => request<PayrollRun[]>('/payroll/runs'),
+
+  myRuns: () => request<PayrollRun[]>('/payroll/my-runs'),
 
   generateRun: (employee_id: string, pay_month: string) =>
     request<PayrollRun>('/payroll/runs', {

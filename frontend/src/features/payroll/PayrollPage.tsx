@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Download, FileText } from 'lucide-react';
+import { PayslipModal } from '@/features/payroll/PayslipModal';
 import { employeesApi, payrollApi } from '@/lib/api';
-import type { PayrollStatus } from '@/types/hr';
+import { downloadCsv } from '@/lib/csv';
+import type { PayrollRun, PayrollStatus } from '@/types/hr';
 
 const PAYROLL_STATUSES: PayrollStatus[] = ['DRAFT', 'PROCESSED', 'PAID'];
 
@@ -17,6 +20,7 @@ export const PayrollPage: React.FC = () => {
   const [professionalTax, setProfessionalTax] = useState('200');
   const [tdsMonthly, setTdsMonthly] = useState('2500');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [selectedRun, setSelectedRun] = useState<PayrollRun | null>(null);
 
   const employeesQuery = useQuery({
     queryKey: ['employees'],
@@ -249,6 +253,33 @@ export const PayrollPage: React.FC = () => {
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h2 className="font-bold text-slate-900">Monthly Payroll Runs</h2>
+          <button
+            type="button"
+            onClick={() =>
+              downloadCsv(
+                'sprout_payroll_runs.csv',
+                ['Employee', 'Month', 'Gross', 'PF', 'ESI', 'PT', 'TDS', 'Net', 'Status'],
+                (runsQuery.data ?? []).map((r) => [
+                  empNameById.get(r.employee_id) || r.employee_id,
+                  r.pay_month,
+                  r.gross_salary,
+                  r.pf_deduction,
+                  r.esi_deduction,
+                  r.pt_deduction,
+                  r.tds_deduction,
+                  r.net_salary,
+                  r.status,
+                ])
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
@@ -259,6 +290,7 @@ export const PayrollPage: React.FC = () => {
                 <th className="px-6 py-3">PF / ESI / PT / TDS</th>
                 <th className="px-6 py-3">Net Pay</th>
                 <th className="px-6 py-3">Status</th>
+                <th className="px-6 py-3">Payslip</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -298,12 +330,32 @@ export const PayrollPage: React.FC = () => {
                       ))}
                     </select>
                   </td>
+                  <td className="px-6 py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRun(run)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 text-xs font-semibold text-brand-600 hover:bg-brand-50"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>Slip</span>
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
+
+      {selectedRun && (
+        <PayslipModal
+          run={selectedRun}
+          employeeLabel={
+            empNameById.get(selectedRun.employee_id) || selectedRun.employee_id
+          }
+          onClose={() => setSelectedRun(null)}
+        />
+      )}
     </div>
   );
 };

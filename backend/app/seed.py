@@ -26,6 +26,7 @@ SYNTHETIC_USERS = [
     ("admin@example.com", "Dev Super Admin", UserRole.SUPER_ADMIN, "DevAdmin!2026"),
     ("hr@example.com", "Dev HR Manager", UserRole.HR_MANAGER, "DevHR!2026"),
     ("recruiter@example.com", "Dev Recruiter", UserRole.RECRUITER, "DevRecruit!2026"),
+    ("employee@example.com", "Ananya Sample", UserRole.EMPLOYEE, "DevEmployee!2026"),
 ]
 
 SYNTHETIC_JOBS = [
@@ -96,6 +97,7 @@ async def seed_database() -> None:
     """Populate synthetic dev users, jobs, employees, leave, payroll, and enquiries idempotently."""
     async with AsyncSessionLocal() as session:
         admin_id = None
+        employee_user_id = None
         for email, full_name, role, raw_password in SYNTHETIC_USERS:
             res = await session.execute(select(User).where(User.email == email))
             user = res.scalar_one_or_none()
@@ -111,6 +113,8 @@ async def seed_database() -> None:
                 await session.flush()
             if role == UserRole.SUPER_ADMIN:
                 admin_id = user.id
+            if email == "employee@example.com":
+                employee_user_id = user.id
 
         # Departments
         dept_map = {}
@@ -129,15 +133,16 @@ async def seed_database() -> None:
 
         # Employees
         sample_emp = None
-        for emp_code, first_name, last_name, email, dept_code, designation in [
-            ("EMP-001", "Ananya", "Sample", "ananya.sample@example.com", "TA", "Lead Talent Partner"),
-            ("EMP-002", "Rohan", "Sample", "rohan.sample@example.com", "ENG", "Senior Backend Engineer"),
+        for emp_code, first_name, last_name, email, dept_code, designation, linked_user in [
+            ("EMP-001", "Ananya", "Sample", "ananya.sample@example.com", "TA", "Lead Talent Partner", employee_user_id),
+            ("EMP-002", "Rohan", "Sample", "rohan.sample@example.com", "ENG", "Senior Backend Engineer", None),
         ]:
             e_res = await session.execute(select(Employee).where(Employee.employee_code == emp_code))
             emp = e_res.scalar_one_or_none()
             if not emp:
                 emp = Employee(
                     employee_code=emp_code,
+                    user_id=linked_user,
                     department_id=dept_map[dept_code],
                     first_name=first_name,
                     last_name=last_name,

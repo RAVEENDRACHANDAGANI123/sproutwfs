@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppShell, type ActiveNavTab } from '@/components/layout/AppShell';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
@@ -7,12 +7,21 @@ import { EmployeesPage } from '@/features/employees/EmployeesPage';
 import { LeavePage } from '@/features/leave/LeavePage';
 import { PayrollPage } from '@/features/payroll/PayrollPage';
 import { RecruitmentDashboard } from '@/features/recruitment/RecruitmentDashboard';
+import { SelfServicePage } from '@/features/selfservice/SelfServicePage';
 
 const queryClient = new QueryClient();
 
 const AuthenticatedApp: React.FC = () => {
   const { user, isLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<ActiveNavTab>('overview');
+
+  useEffect(() => {
+    if (user?.role === 'EMPLOYEE') {
+      setActiveTab('selfservice');
+    } else if (user) {
+      setActiveTab('overview');
+    }
+  }, [user]);
 
   if (isLoading) {
     return (
@@ -27,6 +36,7 @@ const AuthenticatedApp: React.FC = () => {
   }
 
   const renderContent = () => {
+    if (activeTab === 'selfservice') return <SelfServicePage />;
     if (activeTab === 'employees') return <EmployeesPage />;
     if (activeTab === 'leave') return <LeavePage />;
     if (activeTab === 'payroll') return <PayrollPage />;

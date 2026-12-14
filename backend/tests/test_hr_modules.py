@@ -15,10 +15,16 @@ async def test_employees_leave_payroll_and_inquiries_flow(
         full_name="HR Manager",
         role=UserRole.HR_MANAGER,
     )
-    await create_user_with_role(
+    staff_user = await create_user_with_role(
         db_session,
         email="staff@example.com",
         full_name="Regular Employee",
+        role=UserRole.EMPLOYEE,
+    )
+    other_user = await create_user_with_role(
+        db_session,
+        email="other.staff@example.com",
+        full_name="Other Employee",
         role=UserRole.EMPLOYEE,
     )
 
@@ -43,12 +49,13 @@ async def test_employees_leave_payroll_and_inquiries_flow(
     assert dept_res.status_code == 201
     dept_id = dept_res.json()["id"]
 
-    # Create employee
+    # Create employee linked to staff_user and a second unlinked employee
     emp_res = await client.post(
         "/api/v1/employees/",
         headers=hr_headers,
         json={
             "employee_code": "EMP-TEST-1",
+            "user_id": str(staff_user.id),
             "department_id": dept_id,
             "first_name": "Kiran",
             "last_name": "Test",
@@ -59,6 +66,42 @@ async def test_employees_leave_payroll_and_inquiries_flow(
     )
     assert emp_res.status_code == 201
     employee_id = emp_res.json()["id"]
+
+    other_emp_res = await client.post(
+        "/api/v1/employees/",
+        headers=hr_headers,
+        json={
+            "employee_code": "EMP-TEST-2",
+            "user_id": str(other_user.id),
+            "department_id": dept_id,
+            "first_name": "Other",
+            "last_name": "Test",
+            "work_email": "other.staff@example.com",
+            "designation": "QA Analyst",
+            "joining_date": "2026-10-01",
+        },
+    )
+    assert other_emp_res.status_code == 201
+    other_emp_id = other_emp_res.json()["id"]
+
+    # Self-service /employees/me works for linked employee
+    me_emp = await client.get("/api/v1/employees/me", headers=emp_headers)
+    assert me_emp.status_code == 200
+    assert me_emp.json()["id"] == employee_id
+
+    # Employee cannot submit leave for another employee
+    cross_leave = await client.post(
+        "/api/v1/leave/",
+        headers=emp_headers,
+        json={
+            "employee_id": other_emp_id,
+            "leave_type": "CASUAL",
+            "start_date": "2026-12-20",
+            "end_date": "2026-12-21",
+            "reason": "Cross employee check",
+        },
+    )
+    assert cross_leave.status_code == 403
 
     # Submit leave request (3 days inclusive)
     leave_res = await client.post(
@@ -125,6 +168,16 @@ async def test_employees_leave_payroll_and_inquiries_flow(
     assert run_data["esi_deduction"] == 150.0
     assert run_data["pt_deduction"] == 200.0
     assert run_data["net_salary"] == 17850.0
+
+    # Employee can read their own payslip via /payroll/my-runs
+    my_runs = await client.get("/api/v1/payroll/my-runs", headers=emp_headers)
+    assert my_runs.status_code == 200
+    assert len(my_runs.json()) == 1
+    assert my_runs.json()[0]["net_salary"] == 17850.0
+
+    # Employee cannot read all payroll runs
+    all_runs_denied = await client.get("/api/v1/payroll/runs", headers=emp_headers)
+    assert all_runs_denied.status_code == 403
 
     # Public website inquiry submission & HR listing
     inq_res = await client.post(

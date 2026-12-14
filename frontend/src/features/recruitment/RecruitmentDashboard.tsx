@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Briefcase, CalendarPlus, Mail, Plus, Users } from 'lucide-react';
+import { Briefcase, CalendarPlus, Download, Mail, Plus, Users } from 'lucide-react';
 import type { ActiveNavTab } from '@/components/layout/AppShell';
 import { recruitmentApi } from '@/lib/api';
+import { downloadCsv } from '@/lib/csv';
 import type {
   ApplicationStage,
   CandidateApplication,
   InquiryStatus,
+  InterviewStatus,
   JobStatus,
   WorkMode,
 } from '@/types/hr';
@@ -42,6 +44,8 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
   const [interviewerName, setInterviewerName] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
   const [meetingLink, setMeetingLink] = useState('');
+  const [feedbackScore, setFeedbackScore] = useState('4');
+  const [feedbackNotes, setFeedbackNotes] = useState('');
 
   const statsQuery = useQuery({
     queryKey: ['ats-stats'],
@@ -61,6 +65,12 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
   const inquiriesQuery = useQuery({
     queryKey: ['ats-inquiries'],
     queryFn: recruitmentApi.listInquiries,
+  });
+
+  const interviewsQuery = useQuery({
+    queryKey: ['candidate-interviews', interviewTarget?.id],
+    queryFn: () => recruitmentApi.listInterviews(interviewTarget!.id),
+    enabled: Boolean(interviewTarget),
   });
 
   const createJobMutation = useMutation({
@@ -109,10 +119,33 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ats-applications'] });
       queryClient.invalidateQueries({ queryKey: ['ats-stats'] });
-      setInterviewTarget(null);
+      queryClient.invalidateQueries({
+        queryKey: ['candidate-interviews', interviewTarget?.id],
+      });
       setInterviewerName('');
       setScheduledAt('');
       setMeetingLink('');
+    },
+  });
+
+  const feedbackMutation = useMutation({
+    mutationFn: ({
+      interviewId,
+      status,
+    }: {
+      interviewId: string;
+      status: InterviewStatus;
+    }) =>
+      recruitmentApi.updateInterviewFeedback(interviewId, {
+        status,
+        feedback_score: Number(feedbackScore),
+        feedback_notes: feedbackNotes || undefined,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['candidate-interviews', interviewTarget?.id],
+      });
+      setFeedbackNotes('');
     },
   });
 
@@ -304,9 +337,32 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
         <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 className="font-bold text-slate-900">Job Requisitions</h2>
-            <span className="text-xs text-slate-500">
-              {jobsQuery.data?.length ?? 0} total
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-slate-500">
+                {jobsQuery.data?.length ?? 0} total
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCsv(
+                    'sprout_job_requisitions.csv',
+                    ['Code', 'Title', 'Domain', 'Location', 'Work Mode', 'Status'],
+                    (jobsQuery.data ?? []).map((j) => [
+                      j.code,
+                      j.title,
+                      j.domain,
+                      j.location,
+                      j.work_mode,
+                      j.status,
+                    ])
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export CSV</span>
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -364,9 +420,32 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
         <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 className="font-bold text-slate-900">Candidate Applications</h2>
-            <span className="text-xs text-slate-500">
-              {appsQuery.data?.length ?? 0} total
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-slate-500">
+                {appsQuery.data?.length ?? 0} total
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCsv(
+                    'sprout_candidate_applications.csv',
+                    ['Name', 'Email', 'Phone', 'City', 'Stage', 'Resume File'],
+                    (appsQuery.data ?? []).map((a) => [
+                      a.full_name,
+                      a.email,
+                      a.phone,
+                      a.current_city,
+                      a.stage,
+                      a.resume_filename || a.resume_url || '',
+                    ])
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export CSV</span>
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -427,67 +506,143 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
 
       {interviewTarget && (
         <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              scheduleInterviewMutation.mutate({
-                applicationId: interviewTarget.id,
-              });
-            }}
-            className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl"
-          >
-            <h3 className="text-lg font-bold text-slate-900">
-              Schedule Interview — {interviewTarget.full_name}
-            </h3>
-            <input
-              type="text"
-              required
-              value={roundName}
-              onChange={(e) => setRoundName(e.target.value)}
-              placeholder="Round name"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="text"
-              required
-              value={interviewerName}
-              onChange={(e) => setInterviewerName(e.target.value)}
-              placeholder="Interviewer name"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="datetime-local"
-              required
-              value={scheduledAt}
-              onChange={(e) => setScheduledAt(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <input
-              type="url"
-              value={meetingLink}
-              onChange={(e) => setMeetingLink(e.target.value)}
-              placeholder="Meeting URL (optional)"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
-            />
-            <div className="flex justify-end gap-2 pt-2">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-slate-900">
+                Interviews — {interviewTarget.full_name}
+              </h3>
               <button
                 type="button"
                 onClick={() => setInterviewTarget(null)}
-                className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
+                className="text-sm font-semibold text-slate-500 hover:text-slate-900"
               >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={scheduleInterviewMutation.isPending}
-                className="px-4 py-2 text-sm font-semibold bg-brand-500 text-white rounded-lg hover:bg-brand-600"
-              >
-                {scheduleInterviewMutation.isPending
-                  ? 'Scheduling...'
-                  : 'Confirm Slot'}
+                Close
               </button>
             </div>
-          </form>
+
+            {(interviewsQuery.data ?? []).length > 0 && (
+              <div className="space-y-3 border-b border-slate-200 pb-4">
+                <h4 className="text-xs font-bold uppercase text-slate-500">
+                  Scheduled Rounds &amp; Evaluation
+                </h4>
+                {(interviewsQuery.data ?? []).map((iv) => (
+                  <div
+                    key={iv.id}
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs"
+                  >
+                    <div className="flex justify-between font-semibold text-slate-900">
+                      <span>
+                        {iv.round_name} • {iv.interviewer_name}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-white border border-slate-200">
+                        {iv.status}
+                        {iv.feedback_score ? ` (${iv.feedback_score}/5)` : ''}
+                      </span>
+                    </div>
+                    {iv.feedback_notes && (
+                      <p className="text-slate-600">{iv.feedback_notes}</p>
+                    )}
+                    {iv.status === 'SCHEDULED' && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <select
+                          value={feedbackScore}
+                          onChange={(e) => setFeedbackScore(e.target.value)}
+                          className="rounded border border-slate-300 bg-white px-2 py-1"
+                        >
+                          <option value="5">5 / 5</option>
+                          <option value="4">4 / 5</option>
+                          <option value="3">3 / 5</option>
+                          <option value="2">2 / 5</option>
+                          <option value="1">1 / 5</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={feedbackNotes}
+                          onChange={(e) => setFeedbackNotes(e.target.value)}
+                          placeholder="Evaluation notes"
+                          className="flex-1 rounded border border-slate-300 bg-white px-2 py-1"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            feedbackMutation.mutate({
+                              interviewId: iv.id,
+                              status: 'COMPLETED',
+                            })
+                          }
+                          className="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700"
+                        >
+                          Save Feedback
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                scheduleInterviewMutation.mutate({
+                  applicationId: interviewTarget.id,
+                });
+              }}
+              className="space-y-3"
+            >
+              <h4 className="text-xs font-bold uppercase text-slate-500">
+                Schedule New Round
+              </h4>
+              <input
+                type="text"
+                required
+                value={roundName}
+                onChange={(e) => setRoundName(e.target.value)}
+                placeholder="Round name"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <input
+                type="text"
+                required
+                value={interviewerName}
+                onChange={(e) => setInterviewerName(e.target.value)}
+                placeholder="Interviewer name"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <input
+                type="datetime-local"
+                required
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <input
+                type="url"
+                value={meetingLink}
+                onChange={(e) => setMeetingLink(e.target.value)}
+                placeholder="Meeting URL (optional)"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+              />
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setInterviewTarget(null)}
+                  className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={scheduleInterviewMutation.isPending}
+                  className="px-4 py-2 text-sm font-semibold bg-brand-500 text-white rounded-lg hover:bg-brand-600"
+                >
+                  {scheduleInterviewMutation.isPending
+                    ? 'Scheduling...'
+                    : 'Confirm Slot'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
@@ -495,9 +650,32 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
         <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 className="font-bold text-slate-900">Website Inquiries</h2>
-            <span className="text-xs text-slate-500">
-              {inquiriesQuery.data?.length ?? 0} total
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-slate-500">
+                {inquiriesQuery.data?.length ?? 0} total
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadCsv(
+                    'sprout_website_inquiries.csv',
+                    ['Name', 'Email', 'Company', 'Service', 'Status', 'Message'],
+                    (inquiriesQuery.data ?? []).map((i) => [
+                      `${i.first_name} ${i.last_name}`,
+                      i.email,
+                      i.company || '',
+                      i.service || i.enquiry_type,
+                      i.status,
+                      i.message,
+                    ])
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export CSV</span>
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

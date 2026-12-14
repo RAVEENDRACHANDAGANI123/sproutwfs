@@ -116,6 +116,22 @@ class EmployeeService:
         return emp
 
     @staticmethod
+    async def get_employee_for_user(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+        email: str,
+    ) -> Employee:
+        res = await db.execute(
+            select(Employee).where(
+                or_(Employee.user_id == user_id, Employee.work_email == email.lower().strip())
+            )
+        )
+        emp = res.scalar_one_or_none()
+        if not emp:
+            raise ResourceNotFoundException("EmployeeProfile", email)
+        return emp
+
+    @staticmethod
     async def update_employee(
         db: AsyncSession,
         employee_id: uuid.UUID,
