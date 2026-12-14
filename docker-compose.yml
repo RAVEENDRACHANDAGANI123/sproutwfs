@@ -1,10 +1,8 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:16-alpine
     container_name: sprout_hr_postgres
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-sprout_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sprout_dev_password}
@@ -19,6 +17,42 @@ services:
       timeout: 5s
       retries: 5
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sprout_hr_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PROJECT_NAME: SproutWFS HR
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DEBUG: ${DEBUG:-false}
+      SECRET_KEY: ${SECRET_KEY:-sprout_dev_secret_key_change_in_production_at_least_32_chars}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sprout_user}:${POSTGRES_PASSWORD:-sprout_dev_password}@db:5432/${POSTGRES_DB:-sprout_hr_db}
+      BACKEND_CORS_ORIGINS: '["http://localhost:5173","http://localhost:3000","https://sproutwfs.com"]'
+    ports:
+      - "8000:8000"
+    volumes:
+      - resume_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    container_name: sprout_hr_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
 volumes:
   postgres_data:
+    driver: local
+  resume_uploads:
     driver: local

@@ -1,6 +1,9 @@
+import pytest
 from httpx import AsyncClient
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings
 from app.modules.auth.models import UserRole
 from tests.conftest import create_user_with_role
 
@@ -99,3 +102,14 @@ async def test_super_admin_role_management(client: AsyncClient, db_session: Asyn
     )
     assert patch_res.status_code == 200
     assert patch_res.json()["role"] == UserRole.RECRUITER.value
+
+
+def test_production_secret_key_validation():
+    with pytest.raises(ValidationError):
+        Settings(ENVIRONMENT="production")
+
+    prod = Settings(
+        ENVIRONMENT="production",
+        SECRET_KEY="a_unique_production_secret_key_with_sufficient_entropy_12345",
+    )
+    assert prod.ENVIRONMENT == "production"

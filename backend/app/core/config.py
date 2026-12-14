@@ -3,6 +3,8 @@ from typing import Any, List, Union
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+DEV_DEFAULT_SECRET_KEY = "sprout_dev_secret_key_change_in_production_at_least_32_chars"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -18,7 +20,7 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
 
     # Security
-    SECRET_KEY: str = "sprout_dev_secret_key_change_in_production_at_least_32_chars"
+    SECRET_KEY: str = DEV_DEFAULT_SECRET_KEY
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 day
     ALGORITHM: str = "HS256"
 
@@ -45,8 +47,11 @@ class Settings(BaseSettings):
         return v
 
     def model_post_init(self, __context: Any) -> None:
-        # Preserve PostgreSQL URL if explicitly configured via env
-        pass
+        if self.ENVIRONMENT.lower() == "production":
+            if self.SECRET_KEY == DEV_DEFAULT_SECRET_KEY or len(self.SECRET_KEY) < 32:
+                raise ValueError(
+                    "Production ENVIRONMENT requires a unique SECRET_KEY of at least 32 characters."
+                )
 
 
 settings = Settings()

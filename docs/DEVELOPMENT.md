@@ -31,16 +31,21 @@ Ensure `VITE_API_BASE_URL` points to `http://localhost:8000/api/v1`.
 
 ---
 
-## 3. Starting the Database
+## 3. Starting the Stack (Docker Compose — Full Stack or Database Only)
 
-Launch the local PostgreSQL 16 container:
+Launch the full containerized stack (`db` + `backend` + `frontend`):
+```bash
+docker compose up --build -d
+```
+Or launch only PostgreSQL 16 when running backend/frontend natively:
 ```bash
 docker compose up -d db
 ```
-Verify the container is healthy:
+Verify containers are healthy:
 ```bash
 docker compose ps
 ```
+> **Zero-Docker Local Fallback:** If Docker is not installed, leave `DATABASE_URL=sqlite+aiosqlite:///./sprout_hr_dev.db` (default in `app/core/config.py`) and proceed directly to Section 4.
 
 ---
 
@@ -64,9 +69,10 @@ docker compose ps
    pip install -r requirements-dev.txt
    ```
 
-3. Run database migrations:
+3. Run database migrations & optional synthetic seed:
    ```bash
    alembic upgrade head
+   python -m app.seed
    ```
 
 4. Start the FastAPI development server:
