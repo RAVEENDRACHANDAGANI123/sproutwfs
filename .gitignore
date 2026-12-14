@@ -83,6 +83,7 @@ frontend/build/
 *.db
 postgres-data/
 pgdata/
+backend/uploads/
 
 # ------------------------------------------------------------------------------
 # Operating Systems & IDEs
