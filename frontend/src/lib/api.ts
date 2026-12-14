@@ -1,12 +1,25 @@
 import type {
   ApplicationStage,
   CandidateApplication,
+  Department,
+  Employee,
+  EmployeeCreateInput,
+  EmployeeStatus,
+  InquiryStatus,
+  InterviewSchedule,
   JobCreateInput,
   JobRequisition,
   JobStatus,
+  LeaveRequest,
+  LeaveStatus,
+  LeaveType,
+  PayrollRun,
+  PayrollStatus,
   RecruitmentStats,
+  SalaryStructure,
   TokenResponse,
   User,
+  WebsiteInquiry,
 } from '@/types/hr';
 
 const API_BASE_URL =
@@ -126,4 +139,121 @@ export const recruitmentApi = {
         body: JSON.stringify({ stage, recruiter_notes }),
       }
     ),
+
+  listInterviews: (applicationId: string) =>
+    request<InterviewSchedule[]>(
+      `/recruitment/applications/${applicationId}/interviews`
+    ),
+
+  scheduleInterview: (
+    applicationId: string,
+    payload: {
+      round_name: string;
+      interviewer_name: string;
+      scheduled_at: string;
+      meeting_link?: string;
+    }
+  ) =>
+    request<InterviewSchedule>(
+      `/recruitment/applications/${applicationId}/interviews`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  listInquiries: () => request<WebsiteInquiry[]>('/recruitment/inquiries'),
+
+  updateInquiryStatus: (inquiryId: string, status: InquiryStatus) =>
+    request<WebsiteInquiry>(`/recruitment/inquiries/${inquiryId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+};
+
+export const employeesApi = {
+  listDepartments: () => request<Department[]>('/employees/departments'),
+
+  createDepartment: (payload: {
+    code: string;
+    name: string;
+    description?: string;
+  }) =>
+    request<Department>('/employees/departments', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  listEmployees: () => request<Employee[]>('/employees/'),
+
+  createEmployee: (payload: EmployeeCreateInput) =>
+    request<Employee>('/employees/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateEmployeeStatus: (employeeId: string, status: EmployeeStatus) =>
+    request<Employee>(`/employees/${employeeId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+};
+
+export const leaveApi = {
+  listRequests: () => request<LeaveRequest[]>('/leave/'),
+
+  createRequest: (payload: {
+    employee_id: string;
+    leave_type: LeaveType;
+    start_date: string;
+    end_date: string;
+    reason: string;
+  }) =>
+    request<LeaveRequest>('/leave/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  reviewRequest: (
+    leaveId: string,
+    status: LeaveStatus,
+    review_comment?: string
+  ) =>
+    request<LeaveRequest>(`/leave/${leaveId}/review`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, review_comment }),
+    }),
+};
+
+export const payrollApi = {
+  listStructures: () => request<SalaryStructure[]>('/payroll/structures'),
+
+  upsertStructure: (payload: {
+    employee_id: string;
+    basic_salary: number;
+    hra: number;
+    special_allowance: number;
+    pf_enabled: boolean;
+    esi_enabled: boolean;
+    professional_tax: number;
+    tds_monthly: number;
+  }) =>
+    request<SalaryStructure>('/payroll/structures', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  listRuns: () => request<PayrollRun[]>('/payroll/runs'),
+
+  generateRun: (employee_id: string, pay_month: string) =>
+    request<PayrollRun>('/payroll/runs', {
+      method: 'POST',
+      body: JSON.stringify({ employee_id, pay_month }),
+    }),
+
+  updateRunStatus: (runId: string, status: PayrollStatus) =>
+    request<PayrollRun>(`/payroll/runs/${runId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
 };

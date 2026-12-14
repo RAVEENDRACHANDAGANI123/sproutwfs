@@ -3,6 +3,11 @@ const STORAGE_KEY = 'sprout_wfs_jobs';
 const APPLICATIONS_STORAGE_KEY = 'sprout_wfs_applications';
 const JOBS_WEB3FORMS_URL = 'https://api.web3forms.com/submit';
 const JOBS_ACCESS_KEY = '22f3c2df-e822-40c3-bc1c-982c0713f75e';
+const JOBS_API_BASE =
+  window.SPROUT_API_BASE ||
+  (['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://localhost:8000/api/v1'
+    : '');
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 const ALLOWED_RESUME_EXTS = ['.pdf', '.doc', '.docx'];
 
@@ -88,6 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('featuredJobs')) {
       renderFeaturedJobs();
     }
+
+    syncJobsFromApi();
   } catch (err) {
     console.error('Jobs board initialization error:', err);
     showBoardErrorState();
@@ -120,6 +127,43 @@ function updateLiveJobCounts() {
   document.querySelectorAll('[data-live-job-count]').forEach((el) => {
     el.textContent = String(allJobs.length);
   });
+}
+
+async function syncJobsFromApi() {
+  if (!JOBS_API_BASE) return;
+  try {
+    const res = await fetch(`${JOBS_API_BASE}/recruitment/public/jobs`);
+    if (!res.ok) return;
+    const apiJobs = await res.json();
+    if (!Array.isArray(apiJobs) || apiJobs.length === 0) return;
+
+    allJobs = apiJobs.map((j) => ({
+      id: j.id,
+      isApiBacked: true,
+      title: j.title,
+      companyType: j.company_type,
+      location: j.location,
+      experience: j.experience_range,
+      workMode: j.work_mode,
+      applyUrl: j.apply_url || '',
+      domain: j.domain,
+      postedDate: (j.created_at || '').slice(0, 10),
+      summary: j.summary,
+      responsibilities: Array.isArray(j.responsibilities) ? j.responsibilities : [],
+      requirements: Array.isArray(j.requirements) ? j.requirements : []
+    }));
+
+    updateLiveJobCounts();
+    if (document.getElementById('jobsGrid')) {
+      renderFilters();
+      applyFilters();
+    }
+    if (document.getElementById('featuredJobs')) {
+      renderFeaturedJobs();
+    }
+  } catch (_) {
+    // Keep static/local fallback silently when backend is offline
+  }
 }
 
 function showBoardErrorState() {
@@ -755,6 +799,41 @@ async function handleJobApplicationSubmit(e) {
   formData.set('routing_mailbox', 'careers@sproutwfs.com');
 
   try {
+    let uploadedResumeToApi = false;
+    if (JOBS_API_BASE && selectedJob.isApiBacked) {
+      const apiApplyRes = await fetch(
+        `${JOBS_API_BASE}/recruitment/public/jobs/${selectedJob.id}/apply`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name: fullName,
+            email,
+            phone,
+            current_city: city,
+            resume_url: resumeLink || null,
+            cover_note: coverNote || null
+          })
+        }
+      );
+      if (apiApplyRes.status === 409) {
+        const dupJson = await apiApplyRes.json().catch(() => ({}));
+        throw new Error(dupJson.detail || 'Duplicate application for this role.');
+      }
+      if (apiApplyRes.ok) {
+        const createdApp = await apiApplyRes.json();
+        if (resumeFileInput && resumeFileInput.files && resumeFileInput.files[0]) {
+          const uploadData = new FormData();
+          uploadData.append('file', resumeFileInput.files[0]);
+          const uploadRes = await fetch(
+            `${JOBS_API_BASE}/recruitment/public/applications/${createdApp.id}/resume`,
+            { method: 'POST', body: uploadData }
+          );
+          if (uploadRes.ok) uploadedResumeToApi = true;
+        }
+      }
+    }
+
     const response = await fetch(JOBS_WEB3FORMS_URL, {
       method: 'POST',
       headers: { Accept: 'application/json' },
@@ -789,7 +868,7 @@ async function handleJobApplicationSubmit(e) {
     }
 
     const cvInstruction =
-      resumeFileInput && resumeFileInput.files && resumeFileInput.files[0] && !resumeLink
+      !uploadedResumeToApi && resumeFileInput && resumeFileInput.files && resumeFileInput.files[0] && !resumeLink
         ? ` Please also send your CV file (${escapeHtml(selectedResumeMeta)}) to <a href="mailto:careers@sproutwfs.com?subject=${encodeURIComponent(`CV Attachment: ${selectedJob.title} - ${fullName}`)}" style="text-decoration:underline;color:inherit;">careers@sproutwfs.com</a> so our recruiters have the full PDF.`
         : '';
 

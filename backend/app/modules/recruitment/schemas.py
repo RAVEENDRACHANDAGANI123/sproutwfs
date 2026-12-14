@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.modules.recruitment.models import (
     ApplicationStage,
+    InquiryStatus,
     InterviewStatus,
     JobStatus,
     WorkMode,
@@ -150,3 +151,41 @@ class RecruitmentStatsResponse(BaseModel):
     open_jobs: int
     total_applications: int
     applications_by_stage: Dict[str, int]
+
+
+class WebsiteInquiryCreate(BaseModel):
+    """Public contact form submission payload."""
+
+    first_name: str = Field(..., min_length=1, max_length=100)
+    last_name: str = Field(..., min_length=1, max_length=100)
+    email: EmailStr
+    phone: Optional[str] = Field(default=None, max_length=40)
+    company: Optional[str] = Field(default=None, max_length=180)
+    enquiry_type: str = Field(default="employer", max_length=32)
+    service: Optional[str] = Field(default=None, max_length=120)
+    positions_count: Optional[str] = Field(default=None, max_length=80)
+    message: str = Field(..., min_length=5, max_length=4000)
+
+
+class WebsiteInquiryStatusUpdate(BaseModel):
+    """ATS/HR triage update for an enquiry."""
+
+    status: InquiryStatus
+
+
+class WebsiteInquiryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    first_name: str
+    last_name: str
+    email: EmailStr
+    phone: Optional[str] = None
+    company: Optional[str] = None
+    enquiry_type: str
+    service: Optional[str] = None
+    positions_count: Optional[str] = None
+    message: str
+    status: InquiryStatus
+    created_at: datetime
+    updated_at: datetime

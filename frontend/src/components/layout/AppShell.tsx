@@ -1,8 +1,24 @@
 import React from 'react';
-import { Briefcase, LogOut, ShieldCheck, Users } from 'lucide-react';
+import {
+  Briefcase,
+  Building2,
+  CalendarClock,
+  IndianRupee,
+  LogOut,
+  Mail,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 
-export type ActiveNavTab = 'overview' | 'jobs' | 'candidates';
+export type ActiveNavTab =
+  | 'overview'
+  | 'jobs'
+  | 'candidates'
+  | 'inquiries'
+  | 'employees'
+  | 'leave'
+  | 'payroll';
 
 interface AppShellProps {
   activeTab: ActiveNavTab;
@@ -34,6 +50,26 @@ export const AppShell: React.FC<AppShellProps> = ({
         label: 'Candidate Pipeline',
         icon: <Users className="w-4 h-4" />,
       },
+      {
+        id: 'inquiries',
+        label: 'Website Inquiries',
+        icon: <Mail className="w-4 h-4" />,
+      },
+      {
+        id: 'employees',
+        label: 'Employee Directory',
+        icon: <Building2 className="w-4 h-4" />,
+      },
+      {
+        id: 'leave',
+        label: 'Leave & Attendance',
+        icon: <CalendarClock className="w-4 h-4" />,
+      },
+      {
+        id: 'payroll',
+        label: 'Payroll & Compliance',
+        icon: <IndianRupee className="w-4 h-4" />,
+      },
     ];
 
   return (
@@ -49,7 +85,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </span>
           </div>
           <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            v0.2
+            v0.3
           </span>
         </div>
 

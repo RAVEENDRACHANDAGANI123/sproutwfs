@@ -3,6 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppShell, type ActiveNavTab } from '@/components/layout/AppShell';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { LoginPage } from '@/features/auth/LoginPage';
+import { EmployeesPage } from '@/features/employees/EmployeesPage';
+import { LeavePage } from '@/features/leave/LeavePage';
+import { PayrollPage } from '@/features/payroll/PayrollPage';
 import { RecruitmentDashboard } from '@/features/recruitment/RecruitmentDashboard';
 
 const queryClient = new QueryClient();
@@ -23,9 +26,16 @@ const AuthenticatedApp: React.FC = () => {
     return <LoginPage />;
   }
 
+  const renderContent = () => {
+    if (activeTab === 'employees') return <EmployeesPage />;
+    if (activeTab === 'leave') return <LeavePage />;
+    if (activeTab === 'payroll') return <PayrollPage />;
+    return <RecruitmentDashboard activeTab={activeTab} />;
+  };
+
   return (
     <AppShell activeTab={activeTab} onSelectTab={setActiveTab}>
-      <RecruitmentDashboard activeTab={activeTab} />
+      {renderContent()}
     </AppShell>
   );
 };

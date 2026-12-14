@@ -1,7 +1,7 @@
 import uuid
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -19,6 +19,9 @@ from app.modules.recruitment.schemas import (
     JobResponse,
     JobUpdate,
     RecruitmentStatsResponse,
+    WebsiteInquiryCreate,
+    WebsiteInquiryResponse,
+    WebsiteInquiryStatusUpdate,
 )
 from app.modules.recruitment.service import RecruitmentService
 
@@ -205,3 +208,59 @@ async def update_interview_feedback(
 ):
     """Record interview status, feedback score, and evaluation notes."""
     return await RecruitmentService.update_interview_feedback(db, interview_id, payload)
+
+
+@router.post(
+    "/public/applications/{application_id}/resume",
+    response_model=ApplicationResponse,
+)
+async def upload_candidate_resume(
+    application_id: uuid.UUID,
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+):
+    """Validate and attach a PDF/DOC/DOCX resume (<= 5 MB) to an application."""
+    content = await file.read()
+    return await RecruitmentService.attach_resume(
+        db,
+        application_id,
+        filename=file.filename or "",
+        content=content,
+    )
+
+
+@router.post(
+    "/public/inquiries",
+    response_model=WebsiteInquiryResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def submit_website_inquiry(
+    payload: WebsiteInquiryCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Persist a public client/candidate enquiry submitted via the website."""
+    return await RecruitmentService.create_inquiry(db, payload)
+
+
+@router.get(
+    "/inquiries",
+    response_model=List[WebsiteInquiryResponse],
+    dependencies=[Depends(require_roles(*ATS_STAFF_ROLES))],
+)
+async def list_website_inquiries(db: AsyncSession = Depends(get_db)):
+    """List website enquiries for authorized HR/Recruiter/Admin users."""
+    return await RecruitmentService.list_inquiries(db)
+
+
+@router.patch(
+    "/inquiries/{inquiry_id}",
+    response_model=WebsiteInquiryResponse,
+    dependencies=[Depends(require_roles(*ATS_STAFF_ROLES))],
+)
+async def update_inquiry_status(
+    inquiry_id: uuid.UUID,
+    payload: WebsiteInquiryStatusUpdate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Update triage status on a website enquiry."""
+    return await RecruitmentService.update_inquiry_status(db, inquiry_id, payload)

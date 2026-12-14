@@ -1,6 +1,11 @@
 // ===== MAIN SITE JS =====
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 const DEFAULT_ACCESS_KEY = '22f3c2df-e822-40c3-bc1c-982c0713f75e';
+const SPROUT_API_BASE =
+  window.SPROUT_API_BASE ||
+  (['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://localhost:8000/api/v1'
+    : '');
 
 document.addEventListener('DOMContentLoaded', () => {
   initMobileNav();
@@ -291,6 +296,25 @@ function initContactForm() {
         localStorage.setItem('sprout_wfs_messages', JSON.stringify(stored));
       } catch (storageErr) {
         console.warn('Local admin storage unavailable:', storageErr);
+      }
+
+      // Persist to FastAPI backend when configured/running locally
+      if (SPROUT_API_BASE) {
+        fetch(`${SPROUT_API_BASE}/recruitment/public/inquiries`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            first_name: firstName,
+            last_name: lastName,
+            email,
+            phone: phone || null,
+            company: company !== 'Not specified' ? company : null,
+            enquiry_type: enquiryMode,
+            service: serviceName,
+            positions_count: positions || null,
+            message
+          })
+        }).catch(() => {});
       }
 
       const routeHint =

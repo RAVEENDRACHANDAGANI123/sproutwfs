@@ -156,3 +156,33 @@ class InterviewSchedule(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     feedback_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     application: Mapped["CandidateApplication"] = relationship(back_populates="interviews")
+
+
+class InquiryStatus(str, enum.Enum):
+    """Triage status for public website enquiries."""
+
+    NEW = "NEW"
+    IN_PROGRESS = "IN_PROGRESS"
+    RESOLVED = "RESOLVED"
+
+
+class WebsiteInquiry(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    """Employer/candidate enquiry submitted through the marketing website contact form."""
+
+    __tablename__ = "website_inquiries"
+
+    first_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    last_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    email: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
+    phone: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    company: Mapped[Optional[str]] = mapped_column(String(180), nullable=True)
+    enquiry_type: Mapped[str] = mapped_column(String(32), default="employer", nullable=False)
+    service: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    positions_count: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[InquiryStatus] = mapped_column(
+        Enum(InquiryStatus, native_enum=False, length=24),
+        default=InquiryStatus.NEW,
+        index=True,
+        nullable=False,
+    )

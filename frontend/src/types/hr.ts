@@ -29,6 +29,8 @@ export type ApplicationStage =
   | 'OFFER'
   | 'HIRED'
   | 'REJECTED';
+export type InterviewStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
+export type InquiryStatus = 'NEW' | 'IN_PROGRESS' | 'RESOLVED';
 
 export interface JobRequisition {
   id: string;
@@ -80,9 +82,133 @@ export interface CandidateApplication {
   updated_at: string;
 }
 
+export interface InterviewSchedule {
+  id: string;
+  application_id: string;
+  round_name: string;
+  interviewer_name: string;
+  scheduled_at: string;
+  meeting_link: string | null;
+  status: InterviewStatus;
+  feedback_score: number | null;
+  feedback_notes: string | null;
+  created_at: string;
+}
+
+export interface WebsiteInquiry {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+  enquiry_type: string;
+  service: string | null;
+  positions_count: string | null;
+  message: string;
+  status: InquiryStatus;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface RecruitmentStats {
   total_jobs: number;
   open_jobs: number;
   total_applications: number;
   applications_by_stage: Record<ApplicationStage, number>;
+}
+
+export type EmploymentType = 'FULL_TIME' | 'CONTRACT' | 'INTERN';
+export type EmployeeStatus = 'ACTIVE' | 'ON_LEAVE' | 'EXITED';
+
+export interface Department {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  created_at: string;
+}
+
+export interface Employee {
+  id: string;
+  employee_code: string;
+  user_id: string | null;
+  department_id: string | null;
+  manager_id: string | null;
+  first_name: string;
+  last_name: string;
+  work_email: string;
+  phone: string | null;
+  designation: string;
+  employment_type: EmploymentType;
+  work_mode: string;
+  location: string;
+  joining_date: string;
+  status: EmployeeStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EmployeeCreateInput {
+  employee_code?: string;
+  department_id?: string | null;
+  first_name: string;
+  last_name: string;
+  work_email: string;
+  phone?: string;
+  designation: string;
+  employment_type: EmploymentType;
+  work_mode: string;
+  location: string;
+  joining_date: string;
+}
+
+export type LeaveType = 'CASUAL' | 'SICK' | 'EARNED' | 'UNPAID';
+export type LeaveStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+
+export interface LeaveRequest {
+  id: string;
+  employee_id: string;
+  leave_type: LeaveType;
+  start_date: string;
+  end_date: string;
+  days_count: number;
+  reason: string;
+  status: LeaveStatus;
+  reviewed_by_id: string | null;
+  review_comment: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type PayrollStatus = 'DRAFT' | 'PROCESSED' | 'PAID';
+
+export interface SalaryStructure {
+  id: string;
+  employee_id: string;
+  basic_salary: number;
+  hra: number;
+  special_allowance: number;
+  pf_enabled: boolean;
+  esi_enabled: boolean;
+  professional_tax: number;
+  tds_monthly: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PayrollRun {
+  id: string;
+  employee_id: string;
+  pay_month: string;
+  gross_salary: number;
+  pf_deduction: number;
+  esi_deduction: number;
+  pt_deduction: number;
+  tds_deduction: number;
+  total_deductions: number;
+  net_salary: number;
+  status: PayrollStatus;
+  created_at: string;
+  updated_at: string;
 }

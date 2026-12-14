@@ -11,10 +11,14 @@ from app.core.database import Base
 
 # Import all domain models so Alembic autogenerate detects every table
 from app.modules.auth.models import User  # noqa: F401
+from app.modules.employees.models import Department, Employee  # noqa: F401
+from app.modules.leave.models import LeaveRequest  # noqa: F401
+from app.modules.payroll.models import PayrollRun, SalaryStructure  # noqa: F401
 from app.modules.recruitment.models import (  # noqa: F401
     CandidateApplication,
     InterviewSchedule,
     JobRequisition,
+    WebsiteInquiry,
 )
 
 config = context.config

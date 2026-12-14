@@ -1,17 +1,24 @@
 """Idempotent development seed script using strictly synthetic placeholder data."""
 
 import asyncio
+from datetime import date
 
 from sqlalchemy import select
 
 from app.core.database import AsyncSessionLocal
 from app.core.security import get_password_hash
 from app.modules.auth.models import User, UserRole
+from app.modules.employees.models import Department, Employee, EmploymentType
+from app.modules.leave.models import LeaveRequest, LeaveType
+from app.modules.payroll.models import SalaryStructure
+from app.modules.payroll.schemas import PayrollRunCreate, SalaryStructureUpsert
+from app.modules.payroll.service import PayrollService
 from app.modules.recruitment.models import (
     ApplicationStage,
     CandidateApplication,
     JobRequisition,
     JobStatus,
+    WebsiteInquiry,
     WorkMode,
 )
 
@@ -86,7 +93,7 @@ SYNTHETIC_JOBS = [
 
 
 async def seed_database() -> None:
-    """Populate synthetic dev users and sample job requisitions idempotently."""
+    """Populate synthetic dev users, jobs, employees, leave, payroll, and enquiries idempotently."""
     async with AsyncSessionLocal() as session:
         admin_id = None
         for email, full_name, role, raw_password in SYNTHETIC_USERS:
@@ -105,6 +112,87 @@ async def seed_database() -> None:
             if role == UserRole.SUPER_ADMIN:
                 admin_id = user.id
 
+        # Departments
+        dept_map = {}
+        for code, name, desc in [
+            ("ENG", "Engineering", "Platform and software delivery"),
+            ("TA", "Talent Acquisition", "Client recruitment and sourcing"),
+            ("HR", "People Operations", "HR consulting, payroll, and compliance"),
+        ]:
+            d_res = await session.execute(select(Department).where(Department.code == code))
+            dept = d_res.scalar_one_or_none()
+            if not dept:
+                dept = Department(code=code, name=name, description=desc)
+                session.add(dept)
+                await session.flush()
+            dept_map[code] = dept.id
+
+        # Employees
+        sample_emp = None
+        for emp_code, first_name, last_name, email, dept_code, designation in [
+            ("EMP-001", "Ananya", "Sample", "ananya.sample@example.com", "TA", "Lead Talent Partner"),
+            ("EMP-002", "Rohan", "Sample", "rohan.sample@example.com", "ENG", "Senior Backend Engineer"),
+        ]:
+            e_res = await session.execute(select(Employee).where(Employee.employee_code == emp_code))
+            emp = e_res.scalar_one_or_none()
+            if not emp:
+                emp = Employee(
+                    employee_code=emp_code,
+                    department_id=dept_map[dept_code],
+                    first_name=first_name,
+                    last_name=last_name,
+                    work_email=email,
+                    phone="+91-90000-00010",
+                    designation=designation,
+                    employment_type=EmploymentType.FULL_TIME,
+                    work_mode="Hybrid",
+                    location="Pune, Maharashtra",
+                    joining_date=date(2026, 6, 1),
+                )
+                session.add(emp)
+                await session.flush()
+            if sample_emp is None:
+                sample_emp = emp
+
+        if sample_emp:
+            l_res = await session.execute(
+                select(LeaveRequest).where(LeaveRequest.employee_id == sample_emp.id)
+            )
+            if not l_res.scalar_one_or_none():
+                session.add(
+                    LeaveRequest(
+                        employee_id=sample_emp.id,
+                        leave_type=LeaveType.CASUAL,
+                        start_date=date(2026, 12, 24),
+                        end_date=date(2026, 12, 25),
+                        days_count=2,
+                        reason="Year-end personal leave (synthetic sample)",
+                    )
+                )
+
+            s_res = await session.execute(
+                select(SalaryStructure).where(SalaryStructure.employee_id == sample_emp.id)
+            )
+            if not s_res.scalar_one_or_none():
+                await PayrollService.upsert_salary_structure(
+                    session,
+                    SalaryStructureUpsert(
+                        employee_id=sample_emp.id,
+                        basic_salary=40000.0,
+                        hra=16000.0,
+                        special_allowance=14000.0,
+                        pf_enabled=True,
+                        esi_enabled=False,
+                        professional_tax=200.0,
+                        tds_monthly=2500.0,
+                    ),
+                )
+                await PayrollService.generate_payroll_run(
+                    session,
+                    PayrollRunCreate(employee_id=sample_emp.id, pay_month="2026-12"),
+                )
+
+        # Jobs & Applications
         first_job_id = None
         for job_data in SYNTHETIC_JOBS:
             res = await session.execute(
@@ -139,6 +227,24 @@ async def seed_database() -> None:
                         stage=ApplicationStage.SCREENED,
                     )
                 )
+
+        inq_res = await session.execute(
+            select(WebsiteInquiry).where(WebsiteInquiry.email == "client.sample@example.com")
+        )
+        if not inq_res.scalar_one_or_none():
+            session.add(
+                WebsiteInquiry(
+                    first_name="Meera",
+                    last_name="Sample",
+                    email="client.sample@example.com",
+                    phone="+91-90000-00099",
+                    company="Sample Tech Pvt Ltd",
+                    enquiry_type="employer",
+                    service="Talent Acquisition",
+                    positions_count="3 roles",
+                    message="Looking for assistance hiring backend Python developers (synthetic sample).",
+                )
+            )
 
         await session.commit()
         print("Synthetic development seed completed.")

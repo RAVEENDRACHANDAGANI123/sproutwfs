@@ -1,4 +1,5 @@
 import uuid
+from pathlib import Path
 from typing import Dict, List, Optional
 
 from sqlalchemy import func, or_, select
@@ -11,6 +12,7 @@ from app.modules.recruitment.models import (
     InterviewSchedule,
     JobRequisition,
     JobStatus,
+    WebsiteInquiry,
     WorkMode,
 )
 from app.modules.recruitment.schemas import (
@@ -21,7 +23,13 @@ from app.modules.recruitment.schemas import (
     JobCreate,
     JobUpdate,
     RecruitmentStatsResponse,
+    WebsiteInquiryCreate,
+    WebsiteInquiryStatusUpdate,
 )
+
+ALLOWED_RESUME_EXTENSIONS = {".pdf", ".doc", ".docx"}
+MAX_RESUME_BYTES = 5 * 1024 * 1024
+UPLOAD_DIR = Path(__file__).resolve().parents[3] / "uploads" / "resumes"
 
 
 class RecruitmentService:
@@ -298,3 +306,80 @@ class RecruitmentService:
             total_applications=int(total_applications),
             applications_by_stage=stage_counts,
         )
+
+    @staticmethod
+    async def attach_resume(
+        db: AsyncSession,
+        application_id: uuid.UUID,
+        *,
+        filename: str,
+        content: bytes,
+    ) -> CandidateApplication:
+        ext = Path(filename or "").suffix.lower()
+        if ext not in ALLOWED_RESUME_EXTENSIONS:
+            raise SproutBaseException(
+                detail="Only .pdf, .doc, and .docx resume files are accepted.",
+                code="INVALID_RESUME_TYPE",
+            )
+        if len(content) == 0 or len(content) > MAX_RESUME_BYTES:
+            raise SproutBaseException(
+                detail="Resume file must be non-empty and at most 5 MB.",
+                code="INVALID_RESUME_SIZE",
+            )
+
+        res = await db.execute(
+            select(CandidateApplication).where(CandidateApplication.id == application_id)
+        )
+        application = res.scalar_one_or_none()
+        if not application:
+            raise ResourceNotFoundException("CandidateApplication", str(application_id))
+
+        UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        safe_name = f"{application_id}{ext}"
+        (UPLOAD_DIR / safe_name).write_bytes(content)
+
+        application.resume_filename = Path(filename).name
+        await db.flush()
+        await db.refresh(application)
+        return application
+
+    @staticmethod
+    async def create_inquiry(
+        db: AsyncSession,
+        payload: WebsiteInquiryCreate,
+    ) -> WebsiteInquiry:
+        inquiry = WebsiteInquiry(
+            first_name=payload.first_name.strip(),
+            last_name=payload.last_name.strip(),
+            email=payload.email.lower().strip(),
+            phone=payload.phone.strip() if payload.phone else None,
+            company=payload.company.strip() if payload.company else None,
+            enquiry_type=payload.enquiry_type.strip(),
+            service=payload.service.strip() if payload.service else None,
+            positions_count=payload.positions_count.strip() if payload.positions_count else None,
+            message=payload.message.strip(),
+        )
+        db.add(inquiry)
+        await db.flush()
+        await db.refresh(inquiry)
+        return inquiry
+
+    @staticmethod
+    async def list_inquiries(db: AsyncSession) -> List[WebsiteInquiry]:
+        res = await db.execute(select(WebsiteInquiry).order_by(WebsiteInquiry.created_at.desc()))
+        return list(res.scalars().all())
+
+    @staticmethod
+    async def update_inquiry_status(
+        db: AsyncSession,
+        inquiry_id: uuid.UUID,
+        payload: WebsiteInquiryStatusUpdate,
+    ) -> WebsiteInquiry:
+        res = await db.execute(select(WebsiteInquiry).where(WebsiteInquiry.id == inquiry_id))
+        inquiry = res.scalar_one_or_none()
+        if not inquiry:
+            raise ResourceNotFoundException("WebsiteInquiry", str(inquiry_id))
+        inquiry.status = payload.status
+        await db.flush()
+        await db.refresh(inquiry)
+        return inquiry
