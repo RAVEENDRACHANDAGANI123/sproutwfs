@@ -12,6 +12,8 @@ from app.modules.recruitment.models import (
     InterviewSchedule,
     JobRequisition,
     JobStatus,
+    OfferLetter,
+    OfferStatus,
     WebsiteInquiry,
     WorkMode,
 )
@@ -22,6 +24,8 @@ from app.modules.recruitment.schemas import (
     InterviewFeedbackUpdate,
     JobCreate,
     JobUpdate,
+    OfferCreate,
+    OfferStatusUpdate,
     RecruitmentStatsResponse,
     WebsiteInquiryCreate,
     WebsiteInquiryStatusUpdate,
@@ -383,3 +387,85 @@ class RecruitmentService:
         await db.flush()
         await db.refresh(inquiry)
         return inquiry
+
+    @staticmethod
+    async def upsert_offer(
+        db: AsyncSession,
+        application_id: uuid.UUID,
+        payload: OfferCreate,
+        issued_by_id: uuid.UUID,
+    ) -> OfferLetter:
+        app_res = await db.execute(
+            select(CandidateApplication).where(CandidateApplication.id == application_id)
+        )
+        application = app_res.scalar_one_or_none()
+        if not application:
+            raise ResourceNotFoundException("CandidateApplication", str(application_id))
+
+        job = await RecruitmentService.get_job(db, application.job_id, public_only=False)
+
+        offer_res = await db.execute(
+            select(OfferLetter).where(OfferLetter.application_id == application_id)
+        )
+        offer = offer_res.scalar_one_or_none()
+        if not offer:
+            offer = OfferLetter(
+                application_id=application_id,
+                job_title=job.title,
+                candidate_name=application.full_name,
+                candidate_email=application.email,
+                offered_ctc_annual=payload.offered_ctc_annual,
+                joining_date=payload.joining_date,
+                work_mode=job.work_mode.value,
+                location=job.location,
+                terms_notes=payload.terms_notes,
+                status=payload.status,
+                issued_by_id=issued_by_id,
+            )
+            db.add(offer)
+        else:
+            offer.offered_ctc_annual = payload.offered_ctc_annual
+            offer.joining_date = payload.joining_date
+            offer.terms_notes = payload.terms_notes
+            offer.status = payload.status
+            offer.issued_by_id = issued_by_id
+
+        if payload.status == OfferStatus.ACCEPTED:
+            application.stage = ApplicationStage.HIRED
+        elif application.stage not in (ApplicationStage.HIRED, ApplicationStage.REJECTED):
+            application.stage = ApplicationStage.OFFER
+
+        await db.flush()
+        await db.refresh(offer)
+        return offer
+
+    @staticmethod
+    async def list_offers(db: AsyncSession) -> List[OfferLetter]:
+        res = await db.execute(select(OfferLetter).order_by(OfferLetter.created_at.desc()))
+        return list(res.scalars().all())
+
+    @staticmethod
+    async def update_offer_status(
+        db: AsyncSession,
+        offer_id: uuid.UUID,
+        payload: OfferStatusUpdate,
+    ) -> OfferLetter:
+        res = await db.execute(select(OfferLetter).where(OfferLetter.id == offer_id))
+        offer = res.scalar_one_or_none()
+        if not offer:
+            raise ResourceNotFoundException("OfferLetter", str(offer_id))
+
+        offer.status = payload.status
+        app_res = await db.execute(
+            select(CandidateApplication).where(CandidateApplication.id == offer.application_id)
+        )
+        application = app_res.scalar_one_or_none()
+        if application:
+            if payload.status == OfferStatus.ACCEPTED:
+                application.stage = ApplicationStage.HIRED
+            elif payload.status == OfferStatus.DECLINED:
+                application.stage = ApplicationStage.REJECTED
+
+        await db.flush()
+        await db.refresh(offer)
+        return offer

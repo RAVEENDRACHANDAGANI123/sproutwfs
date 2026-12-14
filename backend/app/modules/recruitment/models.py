@@ -1,11 +1,14 @@
 import enum
 import uuid
+from datetime import date
 from typing import List, Optional
 
 from sqlalchemy import (
     JSON,
+    Date,
     DateTime,
     Enum,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -185,4 +188,45 @@ class WebsiteInquiry(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         default=InquiryStatus.NEW,
         index=True,
         nullable=False,
+    )
+
+
+class OfferStatus(str, enum.Enum):
+    """Lifecycle status of an employment offer letter."""
+
+    DRAFT = "DRAFT"
+    SENT = "SENT"
+    ACCEPTED = "ACCEPTED"
+    DECLINED = "DECLINED"
+
+
+class OfferLetter(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    """Generated employment offer letter linked to a candidate application."""
+
+    __tablename__ = "offer_letters"
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("candidate_applications.id", ondelete="CASCADE"),
+        unique=True,
+        index=True,
+        nullable=False,
+    )
+    job_title: Mapped[str] = mapped_column(String(200), nullable=False)
+    candidate_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    candidate_email: Mapped[str] = mapped_column(String(255), nullable=False)
+    offered_ctc_annual: Mapped[float] = mapped_column(Float, nullable=False)
+    joining_date: Mapped[date] = mapped_column(Date, nullable=False)
+    work_mode: Mapped[str] = mapped_column(String(40), nullable=False)
+    location: Mapped[str] = mapped_column(String(120), nullable=False)
+    terms_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    status: Mapped[OfferStatus] = mapped_column(
+        Enum(OfferStatus, native_enum=False, length=24),
+        default=OfferStatus.DRAFT,
+        index=True,
+        nullable=False,
+    )
+    issued_by_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid(as_uuid=True),
+        nullable=True,
     )

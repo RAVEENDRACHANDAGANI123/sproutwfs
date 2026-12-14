@@ -13,11 +13,14 @@ from app.core.database import Base
 from app.modules.auth.models import User  # noqa: F401
 from app.modules.employees.models import Department, Employee  # noqa: F401
 from app.modules.leave.models import LeaveRequest  # noqa: F401
+from app.modules.onboarding.models import OnboardingTask  # noqa: F401
 from app.modules.payroll.models import PayrollRun, SalaryStructure  # noqa: F401
+from app.modules.performance.models import PerformanceReview  # noqa: F401
 from app.modules.recruitment.models import (  # noqa: F401
     CandidateApplication,
     InterviewSchedule,
     JobRequisition,
+    OfferLetter,
     WebsiteInquiry,
 )
 

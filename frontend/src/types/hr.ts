@@ -182,6 +182,56 @@ export interface LeaveRequest {
 }
 
 export type PayrollStatus = 'DRAFT' | 'PROCESSED' | 'PAID';
+export type OfferStatus = 'DRAFT' | 'SENT' | 'ACCEPTED' | 'DECLINED';
+export type OnboardingCategory =
+  | 'DOCUMENTATION'
+  | 'IT_ACCESS'
+  | 'POLICY'
+  | 'ORIENTATION';
+export type ReviewStatus = 'DRAFT' | 'SHARED' | 'ACKNOWLEDGED';
+
+export interface OfferLetter {
+  id: string;
+  application_id: string;
+  job_title: string;
+  candidate_name: string;
+  candidate_email: string;
+  offered_ctc_annual: number;
+  joining_date: string;
+  work_mode: string;
+  location: string;
+  terms_notes: string | null;
+  status: OfferStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OnboardingTask {
+  id: string;
+  employee_id: string;
+  title: string;
+  category: OnboardingCategory;
+  due_date: string;
+  is_completed: boolean;
+  completed_at: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PerformanceReview {
+  id: string;
+  employee_id: string;
+  review_cycle: string;
+  reviewer_name: string;
+  rating: number;
+  goals_summary: string;
+  strengths: string | null;
+  areas_for_growth: string | null;
+  status: ReviewStatus;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface SalaryStructure {
   id: string;

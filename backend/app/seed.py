@@ -10,9 +10,11 @@ from app.core.security import get_password_hash
 from app.modules.auth.models import User, UserRole
 from app.modules.employees.models import Department, Employee, EmploymentType
 from app.modules.leave.models import LeaveRequest, LeaveType
+from app.modules.onboarding.service import OnboardingService
 from app.modules.payroll.models import SalaryStructure
 from app.modules.payroll.schemas import PayrollRunCreate, SalaryStructureUpsert
 from app.modules.payroll.service import PayrollService
+from app.modules.performance.models import PerformanceReview, ReviewStatus
 from app.modules.recruitment.models import (
     ApplicationStage,
     CandidateApplication,
@@ -195,6 +197,25 @@ async def seed_database() -> None:
                 await PayrollService.generate_payroll_run(
                     session,
                     PayrollRunCreate(employee_id=sample_emp.id, pay_month="2026-12"),
+                )
+
+            await OnboardingService.generate_default_checklist(session, sample_emp.id)
+
+            rev_res = await session.execute(
+                select(PerformanceReview).where(PerformanceReview.employee_id == sample_emp.id)
+            )
+            if not rev_res.scalar_one_or_none():
+                session.add(
+                    PerformanceReview(
+                        employee_id=sample_emp.id,
+                        review_cycle="2026-Q4",
+                        reviewer_name="Dev HR Manager",
+                        rating=5,
+                        goals_summary="Built scalable technical hiring pipelines across Pan-India requisitions.",
+                        strengths="Strong stakeholder alignment and fast shortlist turnaround.",
+                        areas_for_growth="Mentor junior recruiters on structured interviewing.",
+                        status=ReviewStatus.SHARED,
+                    )
                 )
 
         # Jobs & Applications

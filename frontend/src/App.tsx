@@ -5,7 +5,9 @@ import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { EmployeesPage } from '@/features/employees/EmployeesPage';
 import { LeavePage } from '@/features/leave/LeavePage';
+import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
 import { PayrollPage } from '@/features/payroll/PayrollPage';
+import { PerformancePage } from '@/features/performance/PerformancePage';
 import { RecruitmentDashboard } from '@/features/recruitment/RecruitmentDashboard';
 import { SelfServicePage } from '@/features/selfservice/SelfServicePage';
 
@@ -38,8 +40,10 @@ const AuthenticatedApp: React.FC = () => {
   const renderContent = () => {
     if (activeTab === 'selfservice') return <SelfServicePage />;
     if (activeTab === 'employees') return <EmployeesPage />;
+    if (activeTab === 'onboarding') return <OnboardingPage />;
     if (activeTab === 'leave') return <LeavePage />;
     if (activeTab === 'payroll') return <PayrollPage />;
+    if (activeTab === 'performance') return <PerformancePage />;
     return <RecruitmentDashboard activeTab={activeTab} />;
   };
 

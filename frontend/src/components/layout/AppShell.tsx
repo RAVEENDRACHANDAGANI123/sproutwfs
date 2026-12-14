@@ -1,8 +1,10 @@
 import React from 'react';
 import {
+  Award,
   Briefcase,
   Building2,
   CalendarClock,
+  CheckSquare,
   IndianRupee,
   LogOut,
   Mail,
@@ -18,8 +20,10 @@ export type ActiveNavTab =
   | 'candidates'
   | 'inquiries'
   | 'employees'
+  | 'onboarding'
   | 'leave'
   | 'payroll'
+  | 'performance'
   | 'selfservice';
 
 interface AppShellProps {
@@ -63,6 +67,11 @@ export const AppShell: React.FC<AppShellProps> = ({
       icon: <Building2 className="w-4 h-4" />,
     },
     {
+      id: 'onboarding',
+      label: 'Onboarding Kits',
+      icon: <CheckSquare className="w-4 h-4" />,
+    },
+    {
       id: 'leave',
       label: 'Leave & Attendance',
       icon: <CalendarClock className="w-4 h-4" />,
@@ -71,6 +80,11 @@ export const AppShell: React.FC<AppShellProps> = ({
       id: 'payroll',
       label: 'Payroll & Compliance',
       icon: <IndianRupee className="w-4 h-4" />,
+    },
+    {
+      id: 'performance',
+      label: 'Performance Reviews',
+      icon: <Award className="w-4 h-4" />,
     },
     {
       id: 'selfservice',

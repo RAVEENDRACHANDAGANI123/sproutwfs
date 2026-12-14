@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -9,6 +9,7 @@ from app.modules.recruitment.models import (
     InquiryStatus,
     InterviewStatus,
     JobStatus,
+    OfferStatus,
     WorkMode,
 )
 
@@ -187,5 +188,38 @@ class WebsiteInquiryResponse(BaseModel):
     positions_count: Optional[str] = None
     message: str
     status: InquiryStatus
+    created_at: datetime
+    updated_at: datetime
+
+
+class OfferCreate(BaseModel):
+    """Payload to issue or update an employment offer letter for a candidate."""
+
+    offered_ctc_annual: float = Field(..., gt=0)
+    joining_date: date
+    terms_notes: Optional[str] = Field(default=None, max_length=2000)
+    status: OfferStatus = OfferStatus.SENT
+
+
+class OfferStatusUpdate(BaseModel):
+    """Update status on an issued offer letter."""
+
+    status: OfferStatus
+
+
+class OfferResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    application_id: uuid.UUID
+    job_title: str
+    candidate_name: str
+    candidate_email: EmailStr
+    offered_ctc_annual: float
+    joining_date: date
+    work_mode: str
+    location: str
+    terms_notes: Optional[str] = None
+    status: OfferStatus
     created_at: datetime
     updated_at: datetime

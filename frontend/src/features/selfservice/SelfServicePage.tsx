@@ -1,8 +1,21 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, UserCheck } from 'lucide-react';
+import {
+  Award,
+  CheckCircle2,
+  CheckSquare,
+  FileText,
+  Square,
+  UserCheck,
+} from 'lucide-react';
 import { PayslipModal } from '@/features/payroll/PayslipModal';
-import { employeesApi, leaveApi, payrollApi } from '@/lib/api';
+import {
+  employeesApi,
+  leaveApi,
+  onboardingApi,
+  payrollApi,
+  performanceApi,
+} from '@/lib/api';
 import type { LeaveType, PayrollRun } from '@/types/hr';
 
 export const SelfServicePage: React.FC = () => {
@@ -32,6 +45,18 @@ export const SelfServicePage: React.FC = () => {
     enabled: Boolean(profileQuery.data),
   });
 
+  const onboardingQuery = useQuery({
+    queryKey: ['my-onboarding-tasks'],
+    queryFn: () => onboardingApi.listTasks(),
+    enabled: Boolean(profileQuery.data),
+  });
+
+  const reviewsQuery = useQuery({
+    queryKey: ['my-performance-reviews'],
+    queryFn: performanceApi.listReviews,
+    enabled: Boolean(profileQuery.data),
+  });
+
   const applyLeaveMutation = useMutation({
     mutationFn: leaveApi.createRequest,
     onSuccess: () => {
@@ -40,6 +65,19 @@ export const SelfServicePage: React.FC = () => {
       setErrorMsg(null);
     },
     onError: (err: Error) => setErrorMsg(err.message),
+  });
+
+  const toggleOnboardingMutation = useMutation({
+    mutationFn: ({ id, completed }: { id: string; completed: boolean }) =>
+      onboardingApi.updateTask(id, completed),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['my-onboarding-tasks'] }),
+  });
+
+  const ackReviewMutation = useMutation({
+    mutationFn: performanceApi.acknowledgeReview,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['my-performance-reviews'] }),
   });
 
   if (profileQuery.isLoading) {
@@ -204,6 +242,84 @@ export const SelfServicePage: React.FC = () => {
                   <FileText className="w-3.5 h-3.5" />
                   <span>View Payslip</span>
                 </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200 font-bold text-slate-900">
+            My Onboarding Checklist
+          </div>
+          <div className="divide-y divide-slate-100">
+            {(onboardingQuery.data ?? []).map((task) => (
+              <button
+                key={task.id}
+                type="button"
+                onClick={() =>
+                  toggleOnboardingMutation.mutate({
+                    id: task.id,
+                    completed: !task.is_completed,
+                  })
+                }
+                className="w-full px-6 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 text-sm"
+              >
+                <div className="flex items-start gap-3">
+                  {task.is_completed ? (
+                    <CheckSquare className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                  ) : (
+                    <Square className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
+                  )}
+                  <div>
+                    <div
+                      className={
+                        task.is_completed
+                          ? 'line-through text-slate-400'
+                          : 'font-semibold text-slate-900'
+                      }
+                    >
+                      {task.title}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {task.category} &bull; Due {task.due_date}
+                    </div>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-200 font-bold text-slate-900">
+            My Performance Reviews
+          </div>
+          <div className="divide-y divide-slate-100">
+            {(reviewsQuery.data ?? []).map((rev) => (
+              <div key={rev.id} className="px-6 py-4 space-y-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-semibold text-slate-900">
+                    <Award className="w-4 h-4 text-brand-500" />
+                    <span>
+                      {rev.review_cycle} &bull; {rev.rating}/5
+                    </span>
+                  </div>
+                  {rev.status === 'SHARED' ? (
+                    <button
+                      type="button"
+                      onClick={() => ackReviewMutation.mutate(rev.id)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Acknowledge</span>
+                    </button>
+                  ) : (
+                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">
+                      {rev.status}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-600">{rev.goals_summary}</p>
               </div>
             ))}
           </div>

@@ -18,6 +18,9 @@ from app.modules.recruitment.schemas import (
     JobCreate,
     JobResponse,
     JobUpdate,
+    OfferCreate,
+    OfferResponse,
+    OfferStatusUpdate,
     RecruitmentStatsResponse,
     WebsiteInquiryCreate,
     WebsiteInquiryResponse,
@@ -264,3 +267,42 @@ async def update_inquiry_status(
 ):
     """Update triage status on a website enquiry."""
     return await RecruitmentService.update_inquiry_status(db, inquiry_id, payload)
+
+
+@router.get(
+    "/offers",
+    response_model=List[OfferResponse],
+    dependencies=[Depends(require_roles(*ATS_STAFF_ROLES))],
+)
+async def list_offers(db: AsyncSession = Depends(get_db)):
+    """List issued employment offer letters."""
+    return await RecruitmentService.list_offers(db)
+
+
+@router.post(
+    "/applications/{application_id}/offer",
+    response_model=OfferResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upsert_offer(
+    application_id: uuid.UUID,
+    payload: OfferCreate,
+    current_user: User = Depends(require_roles(*ATS_EDITOR_ROLES)),
+    db: AsyncSession = Depends(get_db),
+):
+    """Generate or update an offer letter and transition candidate to OFFER."""
+    return await RecruitmentService.upsert_offer(db, application_id, payload, current_user.id)
+
+
+@router.patch(
+    "/offers/{offer_id}",
+    response_model=OfferResponse,
+    dependencies=[Depends(require_roles(*ATS_EDITOR_ROLES))],
+)
+async def update_offer_status(
+    offer_id: uuid.UUID,
+    payload: OfferStatusUpdate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Update offer acceptance status (ACCEPTED moves candidate stage to HIRED)."""
+    return await RecruitmentService.update_offer_status(db, offer_id, payload)

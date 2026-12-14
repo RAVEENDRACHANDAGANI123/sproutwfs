@@ -13,9 +13,15 @@ import type {
   LeaveRequest,
   LeaveStatus,
   LeaveType,
+  OfferLetter,
+  OfferStatus,
+  OnboardingCategory,
+  OnboardingTask,
   PayrollRun,
   PayrollStatus,
+  PerformanceReview,
   RecruitmentStats,
+  ReviewStatus,
   SalaryStructure,
   TokenResponse,
   User,
@@ -182,6 +188,28 @@ export const recruitmentApi = {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     }),
+
+  listOffers: () => request<OfferLetter[]>('/recruitment/offers'),
+
+  upsertOffer: (
+    applicationId: string,
+    payload: {
+      offered_ctc_annual: number;
+      joining_date: string;
+      terms_notes?: string;
+      status: OfferStatus;
+    }
+  ) =>
+    request<OfferLetter>(`/recruitment/applications/${applicationId}/offer`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateOfferStatus: (offerId: string, status: OfferStatus) =>
+    request<OfferLetter>(`/recruitment/offers/${offerId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
 };
 
 export const employeesApi = {
@@ -272,5 +300,60 @@ export const payrollApi = {
     request<PayrollRun>(`/payroll/runs/${runId}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status }),
+    }),
+};
+
+export const onboardingApi = {
+  listTasks: (employeeId?: string) =>
+    request<OnboardingTask[]>(
+      employeeId ? `/onboarding/?employee_id=${employeeId}` : '/onboarding/'
+    ),
+
+  createTask: (payload: {
+    employee_id: string;
+    title: string;
+    category: OnboardingCategory;
+    due_date: string;
+    notes?: string;
+  }) =>
+    request<OnboardingTask>('/onboarding/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  generateDefaultChecklist: (employeeId: string) =>
+    request<OnboardingTask[]>(
+      `/onboarding/employees/${employeeId}/default-checklist`,
+      { method: 'POST' }
+    ),
+
+  updateTask: (taskId: string, is_completed: boolean, notes?: string) =>
+    request<OnboardingTask>(`/onboarding/${taskId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_completed, notes }),
+    }),
+};
+
+export const performanceApi = {
+  listReviews: () => request<PerformanceReview[]>('/performance/'),
+
+  createReview: (payload: {
+    employee_id: string;
+    review_cycle: string;
+    reviewer_name: string;
+    rating: number;
+    goals_summary: string;
+    strengths?: string;
+    areas_for_growth?: string;
+    status: ReviewStatus;
+  }) =>
+    request<PerformanceReview>('/performance/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  acknowledgeReview: (reviewId: string) =>
+    request<PerformanceReview>(`/performance/${reviewId}/acknowledge`, {
+      method: 'PATCH',
     }),
 };

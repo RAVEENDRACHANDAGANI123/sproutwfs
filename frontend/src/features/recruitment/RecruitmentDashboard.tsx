@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Briefcase, CalendarPlus, Download, Mail, Plus, Users } from 'lucide-react';
+import { Briefcase, CalendarPlus, Download, FileSignature, Mail, Plus, Users } from 'lucide-react';
 import type { ActiveNavTab } from '@/components/layout/AppShell';
+import { OfferModal } from '@/features/recruitment/OfferModal';
 import { recruitmentApi } from '@/lib/api';
 import { downloadCsv } from '@/lib/csv';
 import type {
@@ -10,6 +11,7 @@ import type {
   InquiryStatus,
   InterviewStatus,
   JobStatus,
+  OfferStatus,
   WorkMode,
 } from '@/types/hr';
 
@@ -40,6 +42,8 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
 
   const [interviewTarget, setInterviewTarget] =
     useState<CandidateApplication | null>(null);
+  const [offerTarget, setOfferTarget] =
+    useState<CandidateApplication | null>(null);
   const [roundName, setRoundName] = useState('Technical Round 1');
   const [interviewerName, setInterviewerName] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
@@ -65,6 +69,11 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
   const inquiriesQuery = useQuery({
     queryKey: ['ats-inquiries'],
     queryFn: recruitmentApi.listInquiries,
+  });
+
+  const offersQuery = useQuery({
+    queryKey: ['ats-offers'],
+    queryFn: recruitmentApi.listOffers,
   });
 
   const interviewsQuery = useQuery({
@@ -154,6 +163,27 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
       recruitmentApi.updateInquiryStatus(id, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ats-inquiries'] });
+    },
+  });
+
+  const saveOfferMutation = useMutation({
+    mutationFn: ({
+      applicationId,
+      payload,
+    }: {
+      applicationId: string;
+      payload: {
+        offered_ctc_annual: number;
+        joining_date: string;
+        terms_notes?: string;
+        status: OfferStatus;
+      };
+    }) => recruitmentApi.upsertOffer(applicationId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ats-offers'] });
+      queryClient.invalidateQueries({ queryKey: ['ats-applications'] });
+      queryClient.invalidateQueries({ queryKey: ['ats-stats'] });
+      setOfferTarget(null);
     },
   });
 
@@ -456,6 +486,7 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
                   <th className="px-6 py-3">City</th>
                   <th className="px-6 py-3">Stage</th>
                   <th className="px-6 py-3">Interview</th>
+                  <th className="px-6 py-3">Offer</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -494,6 +525,20 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
                       >
                         <CalendarPlus className="w-3.5 h-3.5" />
                         <span>Schedule</span>
+                      </button>
+                    </td>
+                    <td className="px-6 py-3.5">
+                      <button
+                        type="button"
+                        onClick={() => setOfferTarget(app)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-slate-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                      >
+                        <FileSignature className="w-3.5 h-3.5" />
+                        <span>
+                          {(offersQuery.data ?? []).find(
+                            (o) => o.application_id === app.id
+                          )?.status || 'Issue Offer'}
+                        </span>
                       </button>
                     </td>
                   </tr>
@@ -644,6 +689,23 @@ export const RecruitmentDashboard: React.FC<{ activeTab: ActiveNavTab }> = ({
             </form>
           </div>
         </div>
+      )}
+
+      {offerTarget && (
+        <OfferModal
+          application={offerTarget}
+          existingOffer={(offersQuery.data ?? []).find(
+            (o) => o.application_id === offerTarget.id
+          )}
+          isSaving={saveOfferMutation.isPending}
+          onSave={(payload) =>
+            saveOfferMutation.mutate({
+              applicationId: offerTarget.id,
+              payload,
+            })
+          }
+          onClose={() => setOfferTarget(null)}
+        />
       )}
 
       {(activeTab === 'overview' || activeTab === 'inquiries') && (
