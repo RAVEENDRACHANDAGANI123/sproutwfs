@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Our Services | Sprout Workforce Solutions</title>
-  <meta name="description" content="Talent Acquisition, HR Consulting, Payroll & Compliance, Training & Development — explore our full range of HR services." />
+  <title>Services &amp; Deliverables | Sprout Workforce Solutions</title>
+  <meta name="description" content="Explore Sprout Workforce Solutions services: Talent Acquisition, HR Consulting & Operations, Payroll & Compliance, Training & Development, and HR Technology & Analytics." />
+  <link rel="canonical" href="https://sproutwfs.com/services.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sproutwfs.com/services.html" />
+  <meta property="og:title" content="Services | Sprout Workforce Solutions" />
+  <meta property="og:description" content="Clear deliverables, target fit, and engagement processes across recruitment, HR operations, compliance, training, and workforce analytics." />
+  <meta property="og:image" content="https://sproutwfs.com/assets/logo.png" />
+
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -18,14 +25,14 @@
       <a class="brand" href="index.html" aria-label="Sprout Workforce Solutions home">
         <img class="brand-logo" src="assets/logo.png" alt="Sprout Workforce Solutions" />
       </a>
-      <nav class="nav" id="nav">
+      <nav class="nav" id="nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a class="active" href="services.html">Services</a>
         <a href="jobs.html">Jobs</a>
         <a href="contact.html">Contact</a>
       </nav>
-      <a class="nav-cta" href="contact.html">Let's Talk <span>→</span></a>
+      <a class="nav-cta" href="contact.html?type=employer">Request Proposal <span>→</span></a>
       <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -36,142 +43,199 @@
     <!-- PAGE HEADER -->
     <section class="page-header">
       <div class="container">
-        <div class="eyebrow light"><span></span> What We Offer</div>
+        <div class="eyebrow light"><span></span> Capabilities &amp; Scope</div>
         <h1>Our Services</h1>
-        <p>Comprehensive HR solutions tailored to your organisation's needs.</p>
+        <p>Focused recruitment, HR operations, compliance coordination, and workforce technology built around clear deliverables.</p>
       </div>
     </section>
 
-    <!-- SERVICES HERO WITH IMAGE -->
+    <!-- SERVICES INTRO -->
     <section class="section">
       <div class="container">
         <div class="about-grid reverse reveal">
           <div class="about-copy">
-            <div class="eyebrow"><span></span> End-to-End HR Solutions</div>
-            <h2>Practical, people-focused <em>services.</em></h2>
-            <p>We deliver HR solutions that make a real difference — from hiring the right talent to building a compliant, high-performing workforce.</p>
-            <p>Every engagement starts with understanding your unique needs, then designing a solution that fits your culture, budget, and growth plans.</p>
+            <div class="eyebrow"><span></span> Practical Delivery</div>
+            <h2>Clear scope, transparent execution, and <em>measurable follow-through.</em></h2>
+            <p>Every organisation faces distinct people challenges depending on stage, headcount, and regulatory footprint. Each service below defines who it is for, the problem it addresses, specific deliverables, and how we engage.</p>
+            <div class="quick-nav-strip">
+              <a class="quick-nav-pill" href="#talent-acquisition">Talent Acquisition <span class="pill-arrow">→</span></a>
+              <a class="quick-nav-pill" href="#hr-consulting">HR Consulting <span class="pill-arrow">→</span></a>
+              <a class="quick-nav-pill" href="#payroll-compliance">Payroll &amp; Compliance <span class="pill-arrow">→</span></a>
+              <a class="quick-nav-pill" href="#training-development">Training <span class="pill-arrow">→</span></a>
+              <a class="quick-nav-pill" href="#hr-tech">HR Tech &amp; Analytics <span class="pill-arrow">→</span></a>
+            </div>
           </div>
           <div class="about-visual">
             <div class="about-image">
-              <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=600&h=450&fit=crop&q=80" alt="Business strategy presentation" class="about-img" />
+              <picture>
+                <source srcset="assets/images/services-hrtech.webp" type="image/webp" />
+                <img src="assets/images/services-hrtech.jpg" alt="Custom illustration of Sprout Workforce Solutions HR technology and analytics" class="about-img" width="1000" height="750" />
+              </picture>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SERVICES DETAIL -->
+    <!-- EXPANDED SERVICE BREAKDOWNS -->
     <section class="section section-alt">
       <div class="container">
-        <div class="service-grid">
-          <article class="service-card reveal">
-            <div class="service-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=400&h=200&fit=crop&q=80" alt="Talent acquisition" class="service-card-img" />
+        <div class="service-scope-grid">
+          <!-- 1. TALENT ACQUISITION -->
+          <article class="service-scope-card reveal" id="talent-acquisition">
+            <div>
+              <div class="service-icon blue">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2"/></svg>
+              </div>
+              <h3>Talent Acquisition</h3>
+              <p style="color: var(--text-light); margin-top: 8px;">Permanent and contract hiring across software engineering, cloud/DevOps, B2B sales, and data operations.</p>
+              <div class="service-meta-box">
+                <h4>Ideal For &amp; Problem Solved</h4>
+                <p>Startups, SMEs, and service enterprises struggling with unqualified applicant noise or slow technical/commercial role closures.</p>
+              </div>
             </div>
-            <div class="service-icon blue">🎯</div>
-            <h3>Talent Acquisition</h3>
-            <p>We partner with you to find exceptional talent across domains. From sourcing to onboarding, our recruitment strategies are designed for quality, speed, and cultural fit.</p>
-            <ul style="margin: 12px 0; color: var(--text-light); font-size: 0.88rem;">
-              <li style="padding: 4px 0;">✅ Executive & leadership hiring</li>
-              <li style="padding: 4px 0;">✅ Volume & campus recruitment</li>
-              <li style="padding: 4px 0;">✅ Contract & freelance staffing</li>
-              <li style="padding: 4px 0;">✅ Employer branding support</li>
-            </ul>
-            <a href="contact.html" class="card-link">Get Started <span>→</span></a>
+            <div>
+              <h4 style="font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary);">Key Deliverables</h4>
+              <div class="service-deliverables">
+                <div class="deliverable-item">✓ Role calibration &amp; JD refinement</div>
+                <div class="deliverable-item">✓ Multi-channel talent sourcing</div>
+                <div class="deliverable-item">✓ Pre-screened candidate shortlists</div>
+                <div class="deliverable-item">✓ Interview &amp; offer coordination</div>
+              </div>
+              <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px;"><strong>Engagement Process:</strong> Role intake call → Sourcing &amp; screening sprint → Weekly shortlist review → Offer &amp; joining follow-up.</p>
+              <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <a class="button primary small" href="contact.html?type=employer&service=talent">Request a Proposal <span>→</span></a>
+                <a class="button outline small" href="jobs.html">View Active Openings</a>
+              </div>
+            </div>
           </article>
 
-          <article class="service-card reveal">
-            <div class="service-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=200&fit=crop&q=80" alt="HR consulting" class="service-card-img" />
+          <!-- 2. HR CONSULTING -->
+          <article class="service-scope-card reveal" id="hr-consulting">
+            <div>
+              <div class="service-icon green">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+              </div>
+              <h3>HR Consulting &amp; Operations</h3>
+              <p style="color: var(--text-light); margin-top: 8px;">Practical HR policy frameworks, employee lifecycle workflows, and day-to-day people operations support.</p>
+              <div class="service-meta-box">
+                <h4>Ideal For &amp; Problem Solved</h4>
+                <p>Growing organisations operating with ad-hoc handbooks, inconsistent onboarding, or unclear role and appraisal structures.</p>
+              </div>
             </div>
-            <div class="service-icon green">📋</div>
-            <h3>HR Consulting</h3>
-            <p>Transform your HR function with practical policies, smart structures, and strategic frameworks that drive productivity and engagement.</p>
-            <ul style="margin: 12px 0; color: var(--text-light); font-size: 0.88rem;">
-              <li style="padding: 4px 0;">✅ HR policy design & audit</li>
-              <li style="padding: 4px 0;">✅ Organisational restructuring</li>
-              <li style="padding: 4px 0;">✅ Performance management systems</li>
-              <li style="padding: 4px 0;">✅ Employee engagement programs</li>
-            </ul>
-            <a href="contact.html" class="card-link">Get Started <span>→</span></a>
+            <div>
+              <h4 style="font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary);">Key Deliverables</h4>
+              <div class="service-deliverables">
+                <div class="deliverable-item">✓ Employee handbook &amp; policy drafts</div>
+                <div class="deliverable-item">✓ Structured onboarding playbooks</div>
+                <div class="deliverable-item">✓ Org structure &amp; KRA templates</div>
+                <div class="deliverable-item">✓ Leave, attendance &amp; exit SOPs</div>
+              </div>
+              <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px;"><strong>Engagement Process:</strong> HR baseline audit → Policy &amp; SOP drafting → Leadership sign-off → Team rollout &amp; review.</p>
+              <a class="button primary small" href="contact.html?type=employer&service=consulting">Discuss This Service <span>→</span></a>
+            </div>
           </article>
 
-          <article class="service-card reveal">
-            <div class="service-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=400&h=200&fit=crop&q=80" alt="Payroll and compliance" class="service-card-img" />
+          <!-- 3. PAYROLL & COMPLIANCE -->
+          <article class="service-scope-card reveal" id="payroll-compliance">
+            <div>
+              <div class="service-icon teal">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <h3>Payroll &amp; Compliance Support</h3>
+              <p style="color: var(--text-light); margin-top: 8px;">Monthly payroll coordination, employee documentation hygiene, and statutory compliance alignment.</p>
+              <div class="service-meta-box">
+                <h4>Scope &amp; Partner Transparency</h4>
+                <p>Sprout manages payroll data preparation, employee records, and HR documentation workflows directly, while statutory legal filings and specialised audits are delivered alongside qualified partner professionals where required.</p>
+              </div>
             </div>
-            <div class="service-icon teal">💰</div>
-            <h3>Payroll & Compliance</h3>
-            <p>Stay compliant, reduce risk, and free your team from manual payroll work. We handle the complexity so you don't have to.</p>
-            <ul style="margin: 12px 0; color: var(--text-light); font-size: 0.88rem;">
-              <li style="padding: 4px 0;">✅ End-to-end payroll processing</li>
-              <li style="padding: 4px 0;">✅ PF, ESI, PT & TDS management</li>
-              <li style="padding: 4px 0;">✅ Labour law compliance</li>
-              <li style="padding: 4px 0;">✅ Statutory registrations & returns</li>
-            </ul>
-            <a href="contact.html" class="card-link">Get Started <span>→</span></a>
+            <div>
+              <h4 style="font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary);">Key Deliverables</h4>
+              <div class="service-deliverables">
+                <div class="deliverable-item">✓ Payroll input validation &amp; registers</div>
+                <div class="deliverable-item">✓ PF, ESI, PT &amp; TDS coordination</div>
+                <div class="deliverable-item">✓ Employee file &amp; contract checklists</div>
+                <div class="deliverable-item">✓ Monthly reconciliation summaries</div>
+              </div>
+              <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px;"><strong>Engagement Process:</strong> Compliance scope checklist → Partner verification setup → Monthly cycle execution → Audit-ready summary.</p>
+              <a class="button primary small" href="contact.html?type=employer&service=payroll">Request a Proposal <span>→</span></a>
+            </div>
           </article>
 
-          <article class="service-card reveal">
-            <div class="service-card-img-wrap">
-              <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=400&h=200&fit=crop&q=80" alt="Training and development" class="service-card-img" />
+          <!-- 4. TRAINING & DEVELOPMENT -->
+          <article class="service-scope-card reveal" id="training-development">
+            <div>
+              <div class="service-icon indigo">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <h3>Training &amp; Development</h3>
+              <p style="color: var(--text-light); margin-top: 8px;">Practical capability workshops for first-time managers, interviewers, and growing operational teams.</p>
+              <div class="service-meta-box">
+                <h4>Ideal For &amp; Problem Solved</h4>
+                <p>Teams promoting specialists into management roles or hiring interviewers who need structured evaluation calibration.</p>
+              </div>
             </div>
-            <div class="service-icon indigo">📈</div>
-            <h3>Training & Development</h3>
-            <p>Upskill your workforce with targeted learning programs that build capability, leadership, and a culture of continuous growth.</p>
-            <ul style="margin: 12px 0; color: var(--text-light); font-size: 0.88rem;">
-              <li style="padding: 4px 0;">✅ Leadership development programs</li>
-              <li style="padding: 4px 0;">✅ Skill-based training workshops</li>
-              <li style="padding: 4px 0;">✅ Onboarding & induction design</li>
-              <li style="padding: 4px 0;">✅ Team building & soft skills</li>
-            </ul>
-            <a href="contact.html" class="card-link">Get Started <span>→</span></a>
+            <div>
+              <h4 style="font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary);">Key Deliverables</h4>
+              <div class="service-deliverables">
+                <div class="deliverable-item">✓ Structured interviewing workshops</div>
+                <div class="deliverable-item">✓ New-manager transition coaching</div>
+                <div class="deliverable-item">✓ Induction program templates</div>
+                <div class="deliverable-item">✓ Post-session feedback summaries</div>
+              </div>
+              <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px;"><strong>Engagement Process:</strong> Learning gap assessment → Custom curriculum outline → Live virtual/on-site workshop → Outcome check-in.</p>
+              <a class="button primary small" href="contact.html?type=employer&service=training">Discuss This Service <span>→</span></a>
+            </div>
+          </article>
+
+          <!-- 5. HR TECHNOLOGY & WORKFORCE ANALYTICS -->
+          <article class="service-scope-card reveal" id="hr-tech">
+            <div>
+              <div class="service-icon blue">
+                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+              </div>
+              <h3>HR Technology &amp; Workforce Analytics</h3>
+              <p style="color: var(--text-light); margin-top: 8px;">Recruitment MIS dashboards, ATS workflow configuration, and automated people-ops reporting.</p>
+              <div class="service-meta-box">
+                <h4>Ideal For &amp; Problem Solved</h4>
+                <p>Organisations tracking candidates and employee metrics across fragmented spreadsheets with limited pipeline visibility.</p>
+              </div>
+            </div>
+            <div>
+              <h4 style="font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--primary);">Key Deliverables</h4>
+              <div class="service-deliverables">
+                <div class="deliverable-item">✓ Hiring funnel &amp; time-to-fill MIS</div>
+                <div class="deliverable-item">✓ ATS stage &amp; intake automation</div>
+                <div class="deliverable-item">✓ Attendance &amp; leave tracker setup</div>
+                <div class="deliverable-item">✓ SproutWFS HR portal readiness</div>
+              </div>
+              <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 20px;"><strong>Engagement Process:</strong> Data audit → Workflow &amp; dashboard design → Team onboarding → Monthly metric review.</p>
+              <a class="button primary small" href="contact.html?type=employer&service=hrtech">Discuss This Service <span>→</span></a>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- OUR PROCESS -->
+    <!-- VISUAL COMPLIANCE SECTION (NON-STOCK) -->
     <section class="section">
       <div class="container">
-        <div class="section-heading reveal">
-          <div><div class="eyebrow centered"><span></span> How We Work</div>
-          <h2>Our proven <em>process.</em></h2></div>
-          <p>A structured yet flexible approach that delivers results every time.</p>
-        </div>
-        <div class="process-grid">
-          <div class="process-step reveal">
-            <div class="process-num">1</div>
-            <h4>Understand</h4>
-            <p>We listen to your challenges, goals, and culture to build a deep understanding of your needs.</p>
+        <div class="about-grid reveal">
+          <div class="about-visual">
+            <div class="about-image">
+              <picture>
+                <source srcset="assets/images/workforce-compliance.webp" type="image/webp" />
+                <img src="assets/images/workforce-compliance.jpg" alt="Custom illustration of Sprout Workforce Solutions compliance and structured HR workflows" class="about-img" width="1000" height="750" />
+              </picture>
+            </div>
           </div>
-          <div class="process-step reveal">
-            <div class="process-num">2</div>
-            <h4>Strategise</h4>
-            <p>We design a customised HR strategy aligned with your business objectives and growth plans.</p>
-          </div>
-          <div class="process-step reveal">
-            <div class="process-num">3</div>
-            <h4>Execute</h4>
-            <p>Our experts implement solutions efficiently, keeping you informed and involved at every step.</p>
-          </div>
-          <div class="process-step reveal">
-            <div class="process-num">4</div>
-            <h4>Optimise</h4>
-            <p>We continuously measure, refine, and improve to ensure long-term impact and success.</p>
+          <div class="about-copy">
+            <div class="eyebrow"><span></span> Client Support Desk</div>
+            <h2>Dedicated support after <em>kickoff.</em></h2>
+            <p>Active clients have direct access to our support portal via <strong>support@sproutwfs.com</strong> for pipeline updates, documentation requests, and MIS reports, while new engagements start at <strong>contact@sproutwfs.com</strong>.</p>
+            <a class="button primary btn-animated" href="contact.html?type=employer">Request a Tailored Proposal <span>→</span></a>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="cta-section">
-      <div class="container cta-inner reveal">
-        <div class="eyebrow light"><span></span> Let's Get Started</div>
-        <h2>Need a customised HR solution<br>for your business?</h2>
-        <p>Tell us what you're looking for and we'll craft the right approach.</p>
-        <a class="button white" href="contact.html">Schedule a Consultation <span>→</span></a>
       </div>
     </section>
   </main>
@@ -183,36 +247,37 @@
         <a class="brand footer-brand" href="index.html">
           <img class="brand-logo footer-logo" src="assets/logo-white.png" alt="Sprout Workforce Solutions" />
         </a>
-        <p>People-focused HR solutions for ambitious organisations across India.</p>
+        <p>Recruitment, HR Operations &amp; Workforce Technology for ambitious organisations across India.</p>
       </div>
       <div>
         <h4>Company</h4>
         <a href="about.html">About Us</a>
         <a href="services.html">Services</a>
         <a href="jobs.html">Job Board</a>
-        <a href="contact.html">Contact</a>
+        <a href="contact.html">Contact Us</a>
       </div>
       <div>
         <h4>Services</h4>
-        <a href="services.html">Talent Acquisition</a>
-        <a href="services.html">HR Consulting</a>
-        <a href="services.html">Payroll & Compliance</a>
-        <a href="services.html">Training & Development</a>
+        <a href="services.html#talent-acquisition">Talent Acquisition</a>
+        <a href="services.html#hr-consulting">HR Consulting &amp; Ops</a>
+        <a href="services.html#payroll-compliance">Payroll &amp; Compliance</a>
+        <a href="services.html#hr-tech">HR Technology &amp; Analytics</a>
       </div>
       <div>
-        <h4>Get in Touch</h4>
-        <a href="mailto:contact@sproutwfs.com">contact@sproutwfs.com</a>
-        <a href="mailto:careers@sproutwfs.com">careers@sproutwfs.com</a>
-        <a href="mailto:sales@sproutwfs.com">sales@sproutwfs.com</a>
-        <p style="margin-top: 8px;">Pan India | Remote</p>
+        <h4>Contact Channels</h4>
+        <a href="mailto:contact@sproutwfs.com">contact@sproutwfs.com (Clients)</a>
+        <a href="mailto:support@sproutwfs.com">support@sproutwfs.com (Support)</a>
+        <a href="mailto:careers@sproutwfs.com">careers@sproutwfs.com (Applications)</a>
+        <a href="mailto:hr@sproutwfs.com">hr@sproutwfs.com (HR Comms)</a>
+        <a href="mailto:jobs@sproutwfs.com">jobs@sproutwfs.com (Job Updates)</a>
       </div>
     </div>
     <div class="container footer-bottom">
       <span>© 2026 Sprout Workforce Solutions. All rights reserved.</span>
       <span>
-        <a href="mailto:privacy@sproutwfs.com">Privacy</a>
-        <a href="mailto:legal@sproutwfs.com">Terms</a>
-        <a href="mailto:support@sproutwfs.com">Support</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Use</a>
+        <a href="mailto:support@sproutwfs.com">Client Support</a>
       </span>
     </div>
   </footer>

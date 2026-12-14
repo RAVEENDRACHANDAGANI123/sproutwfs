@@ -3,12 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Job Board | Sprout Workforce Solutions</title>
-  <meta name="description" content="Browse open positions across Software, Sales, Marketing, and more. Filter by domain, location, and experience." />
+  <title>Job Board &amp; Open Positions | Sprout Workforce Solutions</title>
+  <meta name="description" content="Explore active job openings across Cloud, Software Engineering, DevOps, B2B Sales, and Data Operations in India. Filter by domain, city, experience, and work mode." />
+  <link rel="canonical" href="https://sproutwfs.com/jobs.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sproutwfs.com/jobs.html" />
+  <meta property="og:title" content="Open Positions | Sprout Workforce Solutions" />
+  <meta property="og:description" content="Browse active career opportunities across Pan-India & Remote teams and apply directly via Sprout Careers." />
+  <meta property="og:image" content="https://sproutwfs.com/assets/logo.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Open Positions — Sprout Workforce Solutions",
+    "url": "https://sproutwfs.com/jobs.html",
+    "description": "Active job listings curated by Sprout Workforce Solutions across India and remote locations."
+  }
+  </script>
+
   <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -18,14 +35,14 @@
       <a class="brand" href="index.html" aria-label="Sprout Workforce Solutions home">
         <img class="brand-logo" src="assets/logo.png" alt="Sprout Workforce Solutions" />
       </a>
-      <nav class="nav" id="nav">
+      <nav class="nav" id="nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="services.html">Services</a>
         <a class="active" href="jobs.html">Jobs</a>
         <a href="contact.html">Contact</a>
       </nav>
-      <a class="nav-cta" href="contact.html">Let's Talk <span>→</span></a>
+      <a class="nav-cta" href="contact.html?type=employer">Hire Talent <span>→</span></a>
       <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -36,18 +53,33 @@
     <!-- PAGE HEADER -->
     <section class="page-header">
       <div class="container">
-        <div class="eyebrow light"><span></span> Explore Opportunities</div>
+        <div class="eyebrow light"><span></span> Candidate Career Portal</div>
         <h1>Open Positions</h1>
-        <p>Find your next career move. Filter by domain, location, experience, and work mode.</p>
+        <p>Explore verified roles across Pan-India and Remote teams. Click any role to view responsibilities and apply via <strong>careers@sproutwfs.com</strong>.</p>
       </div>
     </section>
 
     <!-- JOB BOARD -->
     <section class="container">
+      <div id="boardErrorBanner" class="board-state-banner error" style="display: none; margin-top: 24px;" role="alert">
+        <span>We encountered an issue refreshing interactive filters. Showing static listings below — you can also email <a href="mailto:careers@sproutwfs.com" style="text-decoration:underline;color:inherit;font-weight:700;">careers@sproutwfs.com</a> directly.</span>
+        <button type="button" class="button outline small" onclick="window.location.reload()">Retry</button>
+      </div>
+
+      <noscript>
+        <div class="board-state-banner" style="margin-top: 24px;">
+          <span>JavaScript filters are disabled in your browser. Active roles are listed below — send your resume directly to <strong>careers@sproutwfs.com</strong>.</span>
+        </div>
+      </noscript>
+
       <div class="board-layout">
         <!-- FILTER SIDEBAR -->
-        <aside class="filter-sidebar" id="filterSidebar">
-          <!-- Populated by jobs.js -->
+        <aside class="filter-sidebar" id="filterSidebar" aria-label="Job filters">
+          <div class="filter-header">
+            <h3>Filter Roles</h3>
+            <span style="font-size: 0.78rem; color: var(--text-light);">Interactive filters</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-light);">Use the search bar or checkboxes (active when scripts load) to narrow openings by domain, city, experience, or work mode.</p>
         </aside>
 
         <!-- JOBS MAIN AREA -->
@@ -55,8 +87,10 @@
           <!-- SEARCH -->
           <div class="search-bar">
             <div class="search-input-wrap">
-              <span class="search-icon">🔍</span>
-              <input type="text" id="jobSearch" class="search-input" placeholder="Search by title, skill, company type..." />
+              <span class="search-icon" aria-hidden="true">
+                <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </span>
+              <input type="text" id="jobSearch" class="search-input" placeholder="Search by role title, skill, city, or domain..." aria-label="Search open positions" />
             </div>
           </div>
 
@@ -65,27 +99,285 @@
 
           <!-- RESULTS INFO -->
           <div class="results-info">
-            <div class="results-count" id="resultsCount">Loading...</div>
+            <div class="results-count" id="resultsCount">Showing <strong>10</strong> of <strong>10</strong> active positions</div>
           </div>
 
-          <!-- JOBS GRID -->
+          <!-- JOBS GRID (PRE-RENDERED INITIAL ROLES FOR ZERO-LOADING-STATE RELIABILITY) -->
           <div class="jobs-grid" id="jobsGrid">
-            <!-- Populated by jobs.js -->
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Software &amp; Technology</div>
+                <h3>Cloud Automation Architect</h3>
+                <div class="job-company">B2B • Service • Public</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Hyderabad</span>
+                <span class="job-tag experience">8-12 yrs</span>
+                <span class="job-tag mode">Work from office</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Oc" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Software &amp; Technology</div>
+                <h3>Senior Developer (Ruby on Rails, Python, Agentic AI)</h3>
+                <div class="job-company">B2B • Service • Seed</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Pune, Maharashtra</span>
+                <span class="job-tag experience">2-4 yrs</span>
+                <span class="job-tag mode">Hybrid</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Od" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Software &amp; Technology</div>
+                <h3>Lead Developer (Ruby on Rails, Python, Agentic AI)</h3>
+                <div class="job-company">B2B • Service • Seed</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Pune, Maharashtra</span>
+                <span class="job-tag experience">4-6 yrs</span>
+                <span class="job-tag mode">Hybrid</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Oe" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Software &amp; Technology</div>
+                <h3>Senior Firewall Engineer (Palo Alto / Check Point)</h3>
+                <div class="job-company">B2B • Service • Bootstrapped</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Navi Mumbai</span>
+                <span class="job-tag experience">4-7 yrs</span>
+                <span class="job-tag mode">Work from office</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Of" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Software &amp; Technology</div>
+                <h3>AWS Golden Jacket Architect (6-Month Contract)</h3>
+                <div class="job-company">B2B • Service • Bootstrapped</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Remote</span>
+                <span class="job-tag experience">8-10 yrs</span>
+                <span class="job-tag mode remote">Remote</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Og" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Sales &amp; Business Development</div>
+                <h3>Business Development Manager (B2B SaaS, Field Sales)</h3>
+                <div class="job-company">B2B • Product • Series A</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Pune, Maharashtra</span>
+                <span class="job-tag experience">2-7 yrs</span>
+                <span class="job-tag mode">Work from office</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Oh" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Software &amp; Technology</div>
+                <h3>Salesforce OMS Architect (6-Month Contract)</h3>
+                <div class="job-company">B2B • Service • Bootstrapped</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Remote</span>
+                <span class="job-tag experience">8-10 yrs</span>
+                <span class="job-tag mode remote">Remote</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Oi" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Software &amp; Technology</div>
+                <h3>Mid-Level Shopify Developer (Liquid, Javascript/CSS)</h3>
+                <div class="job-company">B2C • Product • Bootstrapped</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Mumbai</span>
+                <span class="job-tag experience">2-4 yrs</span>
+                <span class="job-tag mode">Work from office</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Oj" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">DevOps &amp; Infrastructure</div>
+                <h3>Server Admin / DevOps Engineer</h3>
+                <div class="job-company">B2C • Product • Bootstrapped</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Mumbai</span>
+                <span class="job-tag experience">3-5 yrs</span>
+                <span class="job-tag mode">Work from office</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Ok" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
+            <article class="job-card">
+              <div class="job-card-header">
+                <div class="job-domain-badge">Data &amp; Analytics</div>
+                <h3>MIS Executive (Data management, PwD)</h3>
+                <div class="job-company">B2B2C • Product • Public</div>
+              </div>
+              <div class="job-meta">
+                <span class="job-tag location">Pune, Maharashtra</span>
+                <span class="job-tag experience">0-3 yrs</span>
+                <span class="job-tag mode">Work from office</span>
+              </div>
+              <div class="job-card-footer">
+                <span class="job-date">Active role</span>
+                <a href="https://app.talentxo.com/s/012Ol" target="_blank" rel="noopener" class="job-apply-btn btn-animated">Apply Now <span>→</span></a>
+              </div>
+            </article>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CTA -->
+    <!-- JOB ALERTS STRIP -->
+    <section class="section" style="padding-top: 10px;">
+      <div class="container">
+        <div class="alerts-strip">
+          <div>
+            <div class="eyebrow"><span></span> Job Newsletter &amp; Alerts</div>
+            <h3>Get new role updates via <em>jobs@sproutwfs.com</em></h3>
+            <p style="color: var(--text-light); margin-top: 8px;">Want weekly openings sent to you? Subscribe for role updates, or contact <a href="mailto:hr@sproutwfs.com" style="color: var(--primary); font-weight: 700;">hr@sproutwfs.com</a> regarding active applications.</p>
+          </div>
+          <div>
+            <div id="alertsFeedback" class="form-feedback" aria-live="polite"></div>
+            <form id="jobAlertsForm" class="alerts-form">
+              <label for="boardAlertEmail" class="sr-only">Email address for job updates</label>
+              <input type="email" id="boardAlertEmail" name="email" required placeholder="you@email.com" />
+              <button type="submit" class="button primary">Subscribe <span>→</span></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CANDIDATE CV CTA -->
     <section class="cta-section">
       <div class="container cta-inner">
-        <div class="eyebrow light"><span></span> Can't find the right role?</div>
-        <h2>Send us your resume and<br>we'll match you to the right opportunity.</h2>
-        <p>Drop your CV directly to our recruitment team at <a href="mailto:careers@sproutwfs.com" style="color: #fff; text-decoration: underline;">careers@sproutwfs.com</a> or <a href="mailto:jobs@sproutwfs.com" style="color: #fff; text-decoration: underline;">jobs@sproutwfs.com</a>.</p>
-        <a class="button white" href="mailto:careers@sproutwfs.com">Email Resume to careers@sproutwfs.com <span>→</span></a>
+        <div class="eyebrow light"><span></span> Direct Candidate Submission</div>
+        <h2>Don't see your exact role yet?</h2>
+        <p>Submit your resume to <strong>careers@sproutwfs.com</strong>. Candidate follow-ups and interview scheduling are communicated from <strong>hr@sproutwfs.com</strong>.</p>
+        <a class="button white btn-animated" href="mailto:careers@sproutwfs.com?subject=General%20Candidate%20Application">Email CV to careers@sproutwfs.com <span>→</span></a>
       </div>
     </section>
   </main>
+
+  <!-- JOB DETAIL & APPLICATION MODAL -->
+  <div class="modal-backdrop" id="jobModal" role="dialog" aria-modal="true" aria-labelledby="modalJobTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="job-domain-badge" id="modalJobDomain">Domain</div>
+          <h2 id="modalJobTitle" style="font-size: 1.45rem; margin-top: 4px;">Role Title</h2>
+          <p id="modalJobMeta" style="font-size: 0.88rem; color: var(--text-light); margin-top: 6px;"></p>
+        </div>
+        <button type="button" class="modal-close" onclick="closeJobModal()" aria-label="Close job details">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modalJobSummary" style="color: var(--text); font-size: 0.96rem;"></p>
+
+        <div class="modal-section">
+          <h4>Key Responsibilities</h4>
+          <ul id="modalJobResponsibilities"></ul>
+        </div>
+
+        <div class="modal-section">
+          <h4>Requirements</h4>
+          <ul id="modalJobRequirements"></ul>
+        </div>
+
+        <div class="modal-section" id="jobApplySection" style="padding-top: 20px; border-top: 1px solid var(--border); margin-top: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+            <h4 style="margin: 0;">Apply via Sprout Careers</h4>
+            <a id="modalPartnerApplyLink" href="#" target="_blank" rel="noopener" class="button outline small">Apply via Partner Portal <span>→</span></a>
+          </div>
+          <div id="applyFeedback" class="form-feedback" aria-live="polite"></div>
+          <form id="jobApplyForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="appFullName">Full Name *</label>
+                <input type="text" id="appFullName" required placeholder="Your full name" />
+              </div>
+              <div class="form-group">
+                <label for="appEmail">Email Address *</label>
+                <input type="email" id="appEmail" required placeholder="you@email.com" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="appPhone">Phone Number *</label>
+                <input type="tel" id="appPhone" required placeholder="+91 XXXXX XXXXX" />
+              </div>
+              <div class="form-group">
+                <label for="appCity">Current City *</label>
+                <input type="text" id="appCity" required placeholder="e.g. Pune / Bengaluru" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="appResumeLink">Resume / LinkedIn URL (Recommended)</label>
+                <input type="url" id="appResumeLink" placeholder="https://linkedin.com/in/... or Drive link" />
+              </div>
+              <div class="form-group">
+                <label for="appResumeFile">Attach Resume (PDF, DOC, DOCX • Max 5 MB)</label>
+                <input type="file" id="appResumeFile" accept=".pdf,.doc,.docx" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="appCoverNote">Relevant Experience Summary</label>
+              <textarea id="appCoverNote" rows="3" placeholder="Briefly highlight relevant skills, notice period, and expectations..."></textarea>
+            </div>
+            <label class="privacy-consent">
+              <input type="checkbox" id="appPrivacyConsent" required />
+              <span>I consent to Sprout Workforce Solutions reviewing my application details for this role in accordance with the <a href="privacy.html" target="_blank">Privacy Policy</a>.</span>
+            </label>
+            <button type="submit" class="button primary" style="width: 100%; justify-content: center;">
+              Submit Application to careers@sproutwfs.com <span>→</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- FOOTER -->
   <footer>
@@ -94,36 +386,37 @@
         <a class="brand footer-brand" href="index.html">
           <img class="brand-logo footer-logo" src="assets/logo-white.png" alt="Sprout Workforce Solutions" />
         </a>
-        <p>People-focused HR solutions for ambitious organisations across India.</p>
+        <p>Recruitment, HR Operations &amp; Workforce Technology for ambitious organisations across India.</p>
       </div>
       <div>
         <h4>Company</h4>
         <a href="about.html">About Us</a>
         <a href="services.html">Services</a>
         <a href="jobs.html">Job Board</a>
-        <a href="contact.html">Contact</a>
+        <a href="contact.html">Contact Us</a>
       </div>
       <div>
         <h4>Services</h4>
-        <a href="services.html">Talent Acquisition</a>
-        <a href="services.html">HR Consulting</a>
-        <a href="services.html">Payroll & Compliance</a>
-        <a href="services.html">Training & Development</a>
+        <a href="services.html#talent-acquisition">Talent Acquisition</a>
+        <a href="services.html#hr-consulting">HR Consulting &amp; Ops</a>
+        <a href="services.html#payroll-compliance">Payroll &amp; Compliance</a>
+        <a href="services.html#hr-tech">HR Technology &amp; Analytics</a>
       </div>
       <div>
-        <h4>Get in Touch</h4>
-        <a href="mailto:contact@sproutwfs.com">contact@sproutwfs.com</a>
-        <a href="mailto:careers@sproutwfs.com">careers@sproutwfs.com</a>
-        <a href="mailto:sales@sproutwfs.com">sales@sproutwfs.com</a>
-        <p style="margin-top: 8px;">Pan India | Remote</p>
+        <h4>Contact Channels</h4>
+        <a href="mailto:contact@sproutwfs.com">contact@sproutwfs.com (Clients)</a>
+        <a href="mailto:support@sproutwfs.com">support@sproutwfs.com (Support)</a>
+        <a href="mailto:careers@sproutwfs.com">careers@sproutwfs.com (Applications)</a>
+        <a href="mailto:hr@sproutwfs.com">hr@sproutwfs.com (HR Comms)</a>
+        <a href="mailto:jobs@sproutwfs.com">jobs@sproutwfs.com (Job Updates)</a>
       </div>
     </div>
     <div class="container footer-bottom">
       <span>© 2026 Sprout Workforce Solutions. All rights reserved.</span>
       <span>
-        <a href="mailto:privacy@sproutwfs.com">Privacy</a>
-        <a href="mailto:legal@sproutwfs.com">Terms</a>
-        <a href="mailto:support@sproutwfs.com">Support</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Use</a>
+        <a href="mailto:support@sproutwfs.com">Client Support</a>
       </span>
     </div>
   </footer>
