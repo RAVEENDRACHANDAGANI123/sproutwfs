@@ -1,0 +1,49 @@
+databases:
+  - name: sproutwfs-hr-db
+    databaseName: sprout_hr_db
+    user: sprout_user
+    postgresMajorVersion: "16"
+    plan: free
+
+services:
+  - type: web
+    name: sproutwfs-hr-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PROJECT_NAME
+        value: SproutWFS HR
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sproutwfs-hr-db
+          property: connectionString
+      - key: BACKEND_CORS_ORIGINS
+        value: '["https://sproutwfs.com","https://hr.sproutwfs.com","https://sproutwfs-hr-app.onrender.com"]'
+
+  - type: web
+    name: sproutwfs-hr-app
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_APP_TITLE
+        value: SproutWFS HR
+      - key: VITE_ENVIRONMENT
+        value: production
+      - key: VITE_API_BASE_URL
+        value: https://sproutwfs-hr-api.onrender.com/api/v1

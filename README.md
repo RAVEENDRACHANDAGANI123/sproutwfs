@@ -69,8 +69,9 @@ Client application will be live at: [http://localhost:5173](http://localhost:517
 ├── frontend/           # React + TypeScript + Vite + Tailwind CSS SPA
 │   ├── src/            # Features, UI components, hooks, and types
 │   └── package.json
-├── docs/               # System architecture and developer documentation
-├── docker-compose.yml  # Local database service
+├── docs/               # Architecture, local setup, and deployment docs
+├── docker-compose.yml  # Full-stack containers (PostgreSQL, FastAPI, Nginx SPA)
+├── render.yaml         # One-click Render Blueprint (DB + API + React SPA)
 ├── PROJECT_CONTEXT.md  # Business domains, context & roadmap
 ├── AGENTS.md           # Instructions for AI development agents
 └── README.md           # Master documentation
@@ -78,6 +79,7 @@ Client application will be live at: [http://localhost:5173](http://localhost:517
 
 ---
 
-## Development Guidelines
+## Development & Deployment Guides
 * Refer to [`AGENTS.md`](AGENTS.md) for architectural guidelines, module creation instructions, and code standards.
-* Refer to [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for full developer onboarding instructions.
+* Refer to [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for local developer onboarding instructions.
+* Refer to [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for Render, Vercel, and Docker VPS production deployment instructions.
